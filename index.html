@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <title>Usagi — Умная платформа для поступления за границу и на гранты</title>
+  <title>Usagi — Поступление за границу и на гранты</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -42,56 +43,46 @@
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: #E5E7EB; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #D1D5DB; }
     .subtle-border { border: 1px solid #E5E7EB; }
 
-    /* Плавные анимации карточек и скролла */
     .card-hover {
       transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.25s ease;
     }
     .card-hover:hover {
-      transform: translateY(-3px);
+      transform: translateY(-2px);
       border-color: #C7D2FE;
-      box-shadow: 0 12px 28px -8px rgba(79, 70, 229, 0.14);
+      box-shadow: 0 12px 26px -8px rgba(79, 70, 229, 0.12);
     }
 
     @keyframes fadeInUp {
-      from { opacity: 0; transform: translateY(12px); }
+      from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .animate-fade { animation: fadeInUp 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-fade { animation: fadeInUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 
     /* Анимация маскота-кролика Usagi */
     @keyframes bunnyHop {
       0%, 100% { transform: translateY(0) rotate(0deg); }
-      35% { transform: translateY(-7px) rotate(-3deg); }
+      35% { transform: translateY(-8px) rotate(-3deg); }
       65% { transform: translateY(-2px) rotate(2deg); }
     }
     @keyframes earWiggle {
       0%, 100% { transform: rotate(0deg); }
-      50% { transform: rotate(-5deg); }
+      50% { transform: rotate(-6deg); }
     }
     @keyframes tasselSwing {
       0%, 100% { transform: rotate(0deg); }
-      50% { transform: rotate(8deg); }
+      50% { transform: rotate(9deg); }
     }
     .usagi-mascot {
       animation: bunnyHop 3.2s ease-in-out infinite;
       transform-origin: center bottom;
     }
-    .usagi-mascot:hover {
-      animation-duration: 0.9s;
-    }
-    .usagi-ear {
-      transform-origin: 33px 24px;
-      animation: earWiggle 2.8s ease-in-out infinite;
-    }
-    .usagi-tassel {
-      transform-origin: 45px 27.5px;
-      animation: tasselSwing 2.4s ease-in-out infinite;
-    }
+    .usagi-mascot:hover { animation-duration: 0.9s; }
+    .usagi-ear { transform-origin: 33px 24px; animation: earWiggle 2.8s ease-in-out infinite; }
+    .usagi-tassel { transform-origin: 45px 27.5px; animation: tasselSwing 2.4s ease-in-out infinite; }
 
-    /* Бесконечная плавная лента стран (Marquee) */
+    /* Бесконечная лента стран */
     @keyframes marqueeScroll {
       0% { transform: translateX(0%); }
       100% { transform: translateX(-50%); }
@@ -101,106 +92,73 @@
       width: max-content;
       animation: marqueeScroll 34s linear infinite;
     }
-    .marquee-wrapper:hover .marquee-track {
-      animation-play-state: paused;
-    }
+    .marquee-wrapper:hover .marquee-track { animation-play-state: paused; }
 
-    /* Появление элементов при прокрутке */
     .reveal {
       opacity: 0;
-      transform: translateY(18px);
-      transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      transform: translateY(16px);
+      transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .reveal.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
 
-    /* Экран загрузки */
     @keyframes loaderBar {
       0% { width: 0%; }
       60% { width: 78%; }
       100% { width: 100%; }
     }
-    .loader-progress {
-      animation: loaderBar 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
+    .loader-progress { animation: loaderBar 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
   </style>
 </head>
 <body class="min-h-screen overflow-x-hidden selection:bg-brand-100 selection:text-brand-700">
 
   <!-- ======================================================================= -->
-  <!-- ЭКРАН ЗАГРУЗКИ (PRELOADER С АНИМИРОВАННЫМ КРОЛИКОМ USAGI)               -->
+  <!-- ЭКРАН ЗАГРУЗКИ (PRELOADER С АНИМИРОВАННЫМ КРОЛИКОМ)                     -->
   <!-- ======================================================================= -->
   <div id="pageLoader" class="fixed inset-0 z-50 bg-white flex flex-col items-center justify-center p-6 transition-opacity duration-300">
     <div class="w-16 h-16 rounded-2xl bg-brand-600 flex items-center justify-center text-white shadow-xl mb-4">
-      <svg class="w-11 h-11 usagi-mascot" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-        <g class="usagi-ear">
-          <ellipse cx="29" cy="14" rx="4.2" ry="11" transform="rotate(-14 29 14)" fill="currentColor"/>
-          <ellipse cx="38" cy="15" rx="4" ry="10.5" transform="rotate(18 38 15)" fill="currentColor"/>
-        </g>
+      <svg class="w-11 h-11 usagi-mascot" viewBox="0 0 64 64" fill="none">
+        <g class="usagi-ear"><ellipse cx="29" cy="14" rx="4.2" ry="11" transform="rotate(-14 29 14)" fill="currentColor"/><ellipse cx="38" cy="15" rx="4" ry="10.5" transform="rotate(18 38 15)" fill="currentColor"/></g>
         <polygon points="15,27 31,21 47,27 31,33" fill="currentColor"/>
         <path d="M22 29.5v5c0 2 4 3.5 9 3.5s9-1.5 9-3.5v-5" fill="currentColor"/>
-        <g class="usagi-tassel">
-          <path d="M45 27.5v8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-          <circle cx="45" cy="36.5" r="1.8" fill="currentColor"/>
-        </g>
+        <g class="usagi-tassel"><path d="M45 27.5v8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="45" cy="36.5" r="1.8" fill="currentColor"/></g>
         <path d="M21 38c-5 0-9 3.8-9 8.5 0 4.5 3.6 8 8.2 8.2-.2-2.8 1.8-5.2 4.6-5.2 2.7 0 4.8 2.2 4.8 5 0 .4 0 .8-.1 1.2h12.3c5.8 0 10.2-4.2 10.2-9.6 0-5.1-4.1-8.8-9.5-8.8-3.6 0-6.4 1.3-8.7 2.8-2.4-1.3-5.8-2.1-12.8-2.1Z" fill="currentColor"/>
         <circle cx="18.5" cy="44.5" r="2" fill="#4F46E5"/>
-        <circle cx="53.5" cy="47.5" r="3.5" fill="currentColor"/>
-        <circle cx="24.5" cy="54.2" r="3.4" fill="currentColor"/>
       </svg>
     </div>
-    <div class="flex items-center gap-2 mb-3">
-      <span class="font-extrabold text-lg tracking-tight text-gray-900">Usagi</span>
-      <span class="font-mono text-[11px] text-brand-600 bg-brand-50 border border-brand-200 px-2 py-0.5 rounded-full">Admissions OS</span>
-    </div>
-    <div class="w-44 h-1.5 bg-gray-100 rounded-full overflow-hidden">
-      <div class="h-full bg-brand-600 rounded-full loader-progress"></div>
-    </div>
+    <div class="font-extrabold text-lg tracking-tight text-gray-900 mb-3">Usagi</div>
+    <div class="w-40 h-1.5 bg-gray-100 rounded-full overflow-hidden"><div class="h-full bg-brand-600 rounded-full loader-progress"></div></div>
   </div>
 
   <!-- ======================================================================= -->
-  <!-- ЭКРАН 0: ГЛАВНЫЙ РЕКЛАМНЫЙ САЙТ USAGI (ДО АВТОРИЗАЦИИ)                  -->
+  <!-- ЭКРАН 0: ПРИВЕТСТВЕННЫЙ ГЛАВНЫЙ САЙТ (МИНИМАЛИЗМ + АКЦЕНТ НА МАСКОТЕ)   -->
   <!-- ======================================================================= -->
   <div id="landingScreen" class="min-h-screen flex flex-col bg-white">
-    <!-- Навбар -->
     <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-gray-200/80">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
         <a href="#" class="flex items-center gap-2.5 group">
           <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-white shadow-sm group-hover:bg-brand-700 transition-colors">
-            <svg class="w-6 h-6 usagi-mascot" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-              <g class="usagi-ear">
-                <ellipse cx="29" cy="14" rx="4.2" ry="11" transform="rotate(-14 29 14)" fill="currentColor"/>
-                <ellipse cx="38" cy="15" rx="4" ry="10.5" transform="rotate(18 38 15)" fill="currentColor"/>
-              </g>
+            <svg class="w-6 h-6 usagi-mascot" viewBox="0 0 64 64" fill="none">
+              <g class="usagi-ear"><ellipse cx="29" cy="14" rx="4.2" ry="11" transform="rotate(-14 29 14)" fill="currentColor"/><ellipse cx="38" cy="15" rx="4" ry="10.5" transform="rotate(18 38 15)" fill="currentColor"/></g>
               <polygon points="15,27 31,21 47,27 31,33" fill="currentColor"/>
               <path d="M22 29.5v5c0 2 4 3.5 9 3.5s9-1.5 9-3.5v-5" fill="currentColor"/>
-              <g class="usagi-tassel">
-                <path d="M45 27.5v8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                <circle cx="45" cy="36.5" r="1.8" fill="currentColor"/>
-              </g>
+              <g class="usagi-tassel"><path d="M45 27.5v8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="45" cy="36.5" r="1.8" fill="currentColor"/></g>
               <path d="M21 38c-5 0-9 3.8-9 8.5 0 4.5 3.6 8 8.2 8.2-.2-2.8 1.8-5.2 4.6-5.2 2.7 0 4.8 2.2 4.8 5 0 .4 0 .8-.1 1.2h12.3c5.8 0 10.2-4.2 10.2-9.6 0-5.1-4.1-8.8-9.5-8.8-3.6 0-6.4 1.3-8.7 2.8-2.4-1.3-5.8-2.1-12.8-2.1Z" fill="currentColor"/>
               <circle cx="18.5" cy="44.5" r="2" fill="#4F46E5"/>
-              <circle cx="53.5" cy="47.5" r="3.5" fill="currentColor"/>
-              <circle cx="24.5" cy="54.2" r="3.4" fill="currentColor"/>
             </svg>
           </div>
-          <div>
-            <span class="font-extrabold text-lg tracking-tight text-gray-900">Usagi</span>
-            <span class="hidden sm:inline-block ml-1.5 font-mono text-[10px] font-semibold bg-brand-50 text-brand-700 border border-brand-200 px-2 py-0.5 rounded-full">Global Study</span>
-          </div>
+          <span class="font-extrabold text-lg tracking-tight text-gray-900">Usagi</span>
         </a>
 
-        <nav class="hidden md:flex items-center gap-6 text-xs font-medium text-gray-600">
-          <a href="#countries-marquee" class="hover:text-brand-600 transition-colors">Страны и гранты</a>
-          <a href="#articles-section" class="hover:text-brand-600 transition-colors">Статьи и экзамены</a>
-          <a href="#community-section" class="hover:text-brand-600 transition-colors">Комьюнити и менторы</a>
+        <nav class="hidden md:flex items-center gap-7 text-xs font-medium text-gray-600">
+          <a href="#countries-marquee" class="hover:text-brand-600 transition-colors">Страны</a>
+          <a href="#articles-section" class="hover:text-brand-600 transition-colors">Экзамены и статьи</a>
+          <a href="#community-section" class="hover:text-brand-600 transition-colors">Менторы</a>
           <a href="#reviews-section" class="hover:text-brand-600 transition-colors">Отзывы</a>
           <a href="#landing-pricing" class="hover:text-brand-600 transition-colors">Тарифы</a>
         </nav>
 
-        <div class="flex items-center gap-2.5">
+        <!-- Кнопки справа (меняются, если пользователь уже вошёл в аккаунт) -->
+        <div id="landingGuestActions" class="flex items-center gap-2.5">
           <button onclick="openAuthScreen('login')" class="text-xs font-semibold text-gray-700 hover:text-gray-900 px-3 py-2 rounded-lg hover:bg-gray-100 transition-colors">
             Войти
           </button>
@@ -208,634 +166,423 @@
             Начать бесплатно
           </button>
         </div>
+        <div id="landingLoggedInActions" class="hidden flex items-center gap-2.5">
+          <button onclick="enterMainApp()" class="text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-lg shadow-xs transition-all">
+            Вернуться в кабинет →
+          </button>
+        </div>
       </div>
     </header>
 
-    <!-- Первое окно (Hero) с изображением / карточкой и анимированным зайцем -->
-    <section class="relative overflow-hidden bg-gradient-to-b from-brand-50/75 via-indigo-50/25 to-white pt-14 pb-16">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-        <div class="lg:col-span-7 space-y-6 animate-fade">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-brand-200 text-brand-700 text-xs font-medium shadow-2xs">
+    <!-- Hero блок: минимум текста слева + крупный акцент на маскоте справа -->
+    <section class="relative overflow-hidden bg-gradient-to-b from-brand-50/70 via-white to-white pt-16 pb-20">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div class="lg:col-span-6 space-y-6 animate-fade">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-50 border border-brand-200 text-brand-700 text-xs font-medium">
             <span class="w-2 h-2 rounded-full bg-brand-600 animate-ping"></span>
-            Поступление 2026/2027 · 12+ стран мира и грантовые треки
+            Поступление 2026/2027 · 12+ стран
           </div>
 
           <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-gray-900 leading-[1.12]">
-            Сделай уверенный прыжок в <span class="text-brand-600">зарубежный университет</span> вместе с Usagi
+            Твой умный гид для <span class="text-brand-600">поступления за границу</span>
           </h1>
 
-          <p class="text-sm sm:text-base text-gray-600 leading-relaxed max-w-2xl">
-            Умный навигатор для абитуриентов: подберёт стипендии под твой профиль, подскажет какой экзамен сдавать (IELTS, SAT, CEnT-S, CSCA, HSK, TOPIK, TestAS), защитит документы под PIN-кодом и свяжет с менторами-студентами.
+          <p class="text-sm sm:text-base text-gray-600 leading-relaxed max-w-lg">
+            Подбор стипендий, запись на экзамены (IELTS, SAT, CEnT-S, CSCA, HSK, TOPIK) и защищённое хранение документов в одном окне.
           </p>
 
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
             <button onclick="openAuthScreen('register')" class="px-6 py-3.5 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
-              Открыть личный кабинет бесплатно
+              Создать аккаунт бесплатно
               <span>→</span>
             </button>
             <a href="#articles-section" class="px-6 py-3.5 bg-white hover:bg-gray-50 text-gray-800 border border-gray-200 text-sm font-semibold rounded-xl text-center transition-colors">
-              Какой экзамен выбрать?
+              Гайды по экзаменам
             </a>
           </div>
-
-          <div class="pt-2 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-gray-500">
-            <span>✓ Вход через Google, Apple ID или Email</span>
-            <span>✓ Персональный опросник при старте</span>
-            <span>✓ Живое комьюнити поступающих</span>
-          </div>
         </div>
 
-        <!-- Правая визуальная карточка с анимированным маскотом -->
-        <div class="lg:col-span-5 animate-fade">
-          <div class="relative bg-white border border-gray-200 rounded-2xl shadow-2xl p-6 space-y-5">
-            <!-- Плавающий бейдж с живым зайцем -->
-            <div class="flex items-center justify-between border-b border-gray-100 pb-4">
-              <div class="flex items-center gap-3">
-                <div class="w-12 h-12 rounded-2xl bg-brand-600 text-white flex items-center justify-center shadow-md">
-                  <svg class="w-8 h-8 usagi-mascot" viewBox="0 0 64 64" fill="none">
-                    <g class="usagi-ear">
-                      <ellipse cx="29" cy="14" rx="4.2" ry="11" transform="rotate(-14 29 14)" fill="currentColor"/>
-                      <ellipse cx="38" cy="15" rx="4" ry="10.5" transform="rotate(18 38 15)" fill="currentColor"/>
-                    </g>
-                    <polygon points="15,27 31,21 47,27 31,33" fill="currentColor"/>
-                    <path d="M22 29.5v5c0 2 4 3.5 9 3.5s9-1.5 9-3.5v-5" fill="currentColor"/>
-                    <g class="usagi-tassel">
-                      <path d="M45 27.5v8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                      <circle cx="45" cy="36.5" r="1.8" fill="currentColor"/>
-                    </g>
-                    <path d="M21 38c-5 0-9 3.8-9 8.5 0 4.5 3.6 8 8.2 8.2-.2-2.8 1.8-5.2 4.6-5.2 2.7 0 4.8 2.2 4.8 5 0 .4 0 .8-.1 1.2h12.3c5.8 0 10.2-4.2 10.2-9.6 0-5.1-4.1-8.8-9.5-8.8-3.6 0-6.4 1.3-8.7 2.8-2.4-1.3-5.8-2.1-12.8-2.1Z" fill="currentColor"/>
-                    <circle cx="18.5" cy="44.5" r="2" fill="#4F46E5"/>
-                    <circle cx="53.5" cy="47.5" r="3.5" fill="currentColor"/>
-                    <circle cx="24.5" cy="54.2" r="3.4" fill="currentColor"/>
-                  </svg>
-                </div>
-                <div>
-                  <div class="text-sm font-bold text-gray-900">Usagi Copilot</div>
-                  <div class="text-[11px] text-emerald-600 font-medium">● Онлайн · Готов к подбору</div>
-                </div>
-              </div>
-              <span class="font-mono text-[10px] bg-brand-50 text-brand-700 border border-brand-200 px-2.5 py-1 rounded-full">2026 / 2027</span>
-            </div>
+        <!-- Правая часть: чистая сцена с анимированным кроликом-маскотом -->
+        <div class="lg:col-span-6 flex justify-center animate-fade">
+          <div class="relative w-full max-w-md bg-gradient-to-br from-brand-600 via-indigo-600 to-brand-700 rounded-3xl p-8 text-white shadow-2xl overflow-hidden">
+            <!-- Мягкие декоративные круги фона -->
+            <div class="absolute -top-16 -right-16 w-48 h-48 rounded-full bg-white/10 blur-xl"></div>
+            <div class="absolute -bottom-16 -left-16 w-48 h-48 rounded-full bg-indigo-400/20 blur-xl"></div>
 
-            <!-- Карточки направлений -->
-            <div class="space-y-2.5 text-xs">
-              <div class="p-3 rounded-xl bg-brand-50/75 border border-brand-100 flex items-center justify-between">
-                <div>
-                  <div class="font-bold text-gray-900">🇮🇹 Италия · DSU + CEnT-S</div>
-                  <div class="text-[11px] text-gray-600">Бесплатное обучение + стипендия до €7,200</div>
-                </div>
-                <span class="font-mono text-[10px] font-semibold text-brand-700 bg-white px-2 py-1 rounded border border-brand-200">Открыт</span>
-              </div>
-
-              <div class="p-3 rounded-xl bg-gray-50 border border-gray-200 flex items-center justify-between">
-                <div>
-                  <div class="font-bold text-gray-900">🇨🇳 Китай · CSC + CSCA / HSK</div>
-                  <div class="text-[11px] text-gray-600">100% покрытие обучения, жилья и выплат</div>
-                </div>
-                <span class="font-mono text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-1 rounded border border-emerald-200">Грант</span>
-              </div>
-
-              <div class="p-3 rounded-xl bg-gray-50 border border-gray-200 flex items-center justify-between">
-                <div>
-                  <div class="font-bold text-gray-900">🇰🇷 Южная Корея · GKS + TOPIK</div>
-                  <div class="text-[11px] text-gray-600">Перелёт + языковой год + университет</div>
-                </div>
-                <span class="font-mono text-[10px] font-semibold text-brand-700 bg-brand-50 px-2 py-1 rounded border border-brand-200">Трек</span>
-              </div>
-            </div>
-
-            <button onclick="openAuthScreen('register')" class="w-full py-2.5 bg-gray-900 hover:bg-gray-800 text-white text-xs font-semibold rounded-xl transition-colors">
-              Пройти опросник и подобрать вузы →
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- ПЛАВНАЯ БЕСКОНЕЧНАЯ ЛЕНТА СТРАН (MARQUEE АНИМАЦИЯ)                    -->
-    <!-- ===================================================================== -->
-    <section id="countries-marquee" class="py-10 bg-gray-50/90 border-y border-gray-200/80 overflow-hidden">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 mb-5 flex items-center justify-between">
-        <div>
-          <span class="font-mono text-[11px] font-semibold text-brand-600 uppercase">Популярные направления</span>
-          <h2 class="text-lg sm:text-xl font-bold text-gray-900">Страны, гранты и обязательные экзамены</h2>
-        </div>
-        <button onclick="openAuthScreen('register')" class="text-xs font-semibold text-brand-600 hover:underline">Смотреть все в каталоге →</button>
-      </div>
-
-      <div class="marquee-wrapper w-full overflow-hidden py-2">
-        <div class="marquee-track gap-4 px-2">
-          <!-- Набор карточек стран (дублируется для бесшовной прокрутки) -->
-          <div class="w-64 shrink-0 bg-white p-4 rounded-xl border border-gray-200 shadow-2xs">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-sm font-bold text-gray-900">🇮🇹 Италия</span>
-              <span class="font-mono text-[10px] bg-brand-50 text-brand-700 px-2 py-0.5 rounded">DSU / IYT</span>
-            </div>
-            <p class="text-[11px] text-gray-600">Экзамены: <strong>CEnT-S, TOLC, IMAT, IELTS</strong>. Региональные стипендии по доходу семьи.</p>
-          </div>
-
-          <div class="w-64 shrink-0 bg-white p-4 rounded-xl border border-gray-200 shadow-2xs">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-sm font-bold text-gray-900">🇨🇳 Китай</span>
-              <span class="font-mono text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded">CSC / BGS</span>
-            </div>
-            <p class="text-[11px] text-gray-600">Экзамены: <strong>CSCA, HSK 4–6, IELTS / TOEFL</strong>. Полные правительственные гранты.</p>
-          </div>
-
-          <div class="w-64 shrink-0 bg-white p-4 rounded-xl border border-gray-200 shadow-2xs">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-sm font-bold text-gray-900">🇰🇷 Южная Корея</span>
-              <span class="font-mono text-[10px] bg-brand-50 text-brand-700 px-2 py-0.5 rounded">GKS / KAIST</span>
-            </div>
-            <p class="text-[11px] text-gray-600">Экзамены: <strong>TOPIK 3–6, IELTS / TOEFL</strong>. Покрытие перелёта, языка и обучения.</p>
-          </div>
-
-          <div class="w-64 shrink-0 bg-white p-4 rounded-xl border border-gray-200 shadow-2xs">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-sm font-bold text-gray-900">🇩🇪 Германия</span>
-              <span class="font-mono text-[10px] bg-amber-50 text-amber-800 px-2 py-0.5 rounded">DAAD / 0€</span>
-            </div>
-            <p class="text-[11px] text-gray-600">Экзамены: <strong>TestAS, TestDaF, Goethe C1, IELTS</strong>. Бесплатные госуниверситеты.</p>
-          </div>
-
-          <div class="w-64 shrink-0 bg-white p-4 rounded-xl border border-gray-200 shadow-2xs">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-sm font-bold text-gray-900">🇺🇸 США</span>
-              <span class="font-mono text-[10px] bg-brand-50 text-brand-700 px-2 py-0.5 rounded">Fulbright / Aid</span>
-            </div>
-            <p class="text-[11px] text-gray-600">Экзамены: <strong>SAT / ACT, TOEFL / IELTS, GRE</strong>. Гранты по нужде и таланту.</p>
-          </div>
-
-          <div class="w-64 shrink-0 bg-white p-4 rounded-xl border border-gray-200 shadow-2xs">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-sm font-bold text-gray-900">🇬🇧 Великобритания</span>
-              <span class="font-mono text-[10px] bg-brand-50 text-brand-700 px-2 py-0.5 rounded">Chevening</span>
-            </div>
-            <p class="text-[11px] text-gray-600">Экзамены: <strong>IELTS UKVI, TMUA, ESAT, UCAT</strong>. Топовые британские программы.</p>
-          </div>
-
-          <div class="w-64 shrink-0 bg-white p-4 rounded-xl border border-gray-200 shadow-2xs">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-sm font-bold text-gray-900">🇯🇵 Япония</span>
-              <span class="font-mono text-[10px] bg-rose-50 text-rose-700 px-2 py-0.5 rounded">MEXT / JASSO</span>
-            </div>
-            <p class="text-[11px] text-gray-600">Экзамены: <strong>EJU, JLPT N1–N3, IELTS / TOEFL</strong>. Государственная стипендия MEXT.</p>
-          </div>
-
-          <div class="w-64 shrink-0 bg-white p-4 rounded-xl border border-gray-200 shadow-2xs">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-sm font-bold text-gray-900">🇨🇦 Канада</span>
-              <span class="font-mono text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded">Lester B. / Vanier</span>
-            </div>
-            <p class="text-[11px] text-gray-600">Экзамены: <strong>IELTS Academic, TOEFL iBT</strong>. Исследовательские и лидерские гранты.</p>
-          </div>
-
-          <div class="w-64 shrink-0 bg-white p-4 rounded-xl border border-gray-200 shadow-2xs">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-sm font-bold text-gray-900">🇫🇷 Франция & 🇳🇱 Нидерланды</span>
-              <span class="font-mono text-[10px] bg-brand-50 text-brand-700 px-2 py-0.5 rounded">Eiffel / NL</span>
-            </div>
-            <p class="text-[11px] text-gray-600">Экзамены: <strong>IELTS, DELF/DALF</strong>. Европейские стипендии на англоязычные программы.</p>
-          </div>
-
-          <!-- Повтор карточек для бесконечного цикла без разрыва -->
-          <div class="w-64 shrink-0 bg-white p-4 rounded-xl border border-gray-200 shadow-2xs">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-sm font-bold text-gray-900">🇮🇹 Италия</span>
-              <span class="font-mono text-[10px] bg-brand-50 text-brand-700 px-2 py-0.5 rounded">DSU / IYT</span>
-            </div>
-            <p class="text-[11px] text-gray-600">Экзамены: <strong>CEnT-S, TOLC, IMAT, IELTS</strong>. Региональные стипендии по доходу семьи.</p>
-          </div>
-
-          <div class="w-64 shrink-0 bg-white p-4 rounded-xl border border-gray-200 shadow-2xs">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-sm font-bold text-gray-900">🇨🇳 Китай</span>
-              <span class="font-mono text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded">CSC / BGS</span>
-            </div>
-            <p class="text-[11px] text-gray-600">Экзамены: <strong>CSCA, HSK 4–6, IELTS / TOEFL</strong>. Полные правительственные гранты.</p>
-          </div>
-
-          <div class="w-64 shrink-0 bg-white p-4 rounded-xl border border-gray-200 shadow-2xs">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-sm font-bold text-gray-900">🇰🇷 Южная Корея</span>
-              <span class="font-mono text-[10px] bg-brand-50 text-brand-700 px-2 py-0.5 rounded">GKS / KAIST</span>
-            </div>
-            <p class="text-[11px] text-gray-600">Экзамены: <strong>TOPIK 3–6, IELTS / TOEFL</strong>. Покрытие перелёта, языка и обучения.</p>
-          </div>
-
-          <div class="w-64 shrink-0 bg-white p-4 rounded-xl border border-gray-200 shadow-2xs">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-sm font-bold text-gray-900">🇩🇪 Германия</span>
-              <span class="font-mono text-[10px] bg-amber-50 text-amber-800 px-2 py-0.5 rounded">DAAD / 0€</span>
-            </div>
-            <p class="text-[11px] text-gray-600">Экзамены: <strong>TestAS, TestDaF, Goethe C1, IELTS</strong>. Бесплатные госуниверситеты.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- РАЗДЕЛ: СТАТЬИ И ГАЙДЫ (КАКОЙ ЭКЗАМЕН ЛУЧШЕ СДАТЬ И ПОЧЕМУ)           -->
-    <!-- ===================================================================== -->
-    <section id="articles-section" class="py-16 bg-white border-b border-gray-100">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 reveal">
-          <div>
-            <span class="font-mono text-xs font-semibold text-brand-600 uppercase">База знаний Usagi</span>
-            <h2 class="text-2xl sm:text-3xl font-bold text-gray-900 mt-1">Какой экзамен лучше сдать и почему: разборы экспертов</h2>
-            <p class="text-xs sm:text-sm text-gray-500 mt-1">Нажмите на любую статью, чтобы прочитать полный гайд по выбору теста и стратегии подготовки.</p>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs">
-          <article class="bg-gray-50 border border-gray-200 rounded-2xl p-6 flex flex-col justify-between space-y-4 card-hover reveal">
-            <div class="space-y-2.5">
-              <div class="flex items-center justify-between">
-                <span class="font-mono text-[10px] font-semibold text-brand-700 bg-brand-50 border border-brand-200 px-2.5 py-0.5 rounded-full">🇮🇹 Италия · Экзамены</span>
-                <span class="text-gray-400 font-mono text-[11px]">5 мин чтения</span>
-              </div>
-              <h3 class="text-base font-bold text-gray-900">CEnT-S, TOLC или SAT: что лучше сдать для поступления в Италию в 2027?</h3>
-              <p class="text-gray-600 leading-relaxed">
-                Разбираем новый единый тест CISIA на английском языке (CEnT-S), профильные TOLC-I/E и когда выгоднее подаваться с результатом SAT.
-              </p>
-            </div>
-            <button onclick="openArticleModal(0)" class="text-brand-600 font-semibold hover:underline text-left">
-              Читать статью полностью →
-            </button>
-          </article>
-
-          <article class="bg-gray-50 border border-gray-200 rounded-2xl p-6 flex flex-col justify-between space-y-4 card-hover reveal">
-            <div class="space-y-2.5">
-              <div class="flex items-center justify-between">
-                <span class="font-mono text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">🌍 База · Язык</span>
-                <span class="text-gray-400 font-mono text-[11px]">4 мин чтения</span>
-              </div>
-              <h3 class="text-base font-bold text-gray-900">IELTS Academic vs TOEFL vs Duolingo: какой сертификат откроет больше грантов?</h3>
-              <p class="text-gray-600 leading-relaxed">
-                Почему IELTS остаётся самой универсальной базой для Европы, Азии и UK, где принимают Duolingo и как не переплатить за пересдачи.
-              </p>
-            </div>
-            <button onclick="openArticleModal(1)" class="text-brand-600 font-semibold hover:underline text-left">
-              Читать статью полностью →
-            </button>
-          </article>
-
-          <article class="bg-gray-50 border border-gray-200 rounded-2xl p-6 flex flex-col justify-between space-y-4 card-hover reveal">
-            <div class="space-y-2.5">
-              <div class="flex items-center justify-between">
-                <span class="font-mono text-[10px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">🇨🇳 Китай & 🇰🇷 Корея</span>
-                <span class="text-gray-400 font-mono text-[11px]">6 мин чтения</span>
-              </div>
-              <h3 class="text-base font-bold text-gray-900">CSCA и HSK для Китая, TOPIK для Кореи: как повысить шансы на полный грант</h3>
-              <p class="text-gray-600 leading-relaxed">
-                Когда можно поступать на английском, а когда наличие HSK 4–5 или TOPIK 3+ увеличивает стипендию и даёт приоритет при отборе на CSC и GKS.
-              </p>
-            </div>
-            <button onclick="openArticleModal(2)" class="text-brand-600 font-semibold hover:underline text-left">
-              Читать статью полностью →
-            </button>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- РАЗДЕЛ: КОМЬЮНИТИ И КОНСУЛЬТАНТЫ (МЕНТОРЫ)                             -->
-    <!-- ===================================================================== -->
-    <section id="community-section" class="py-16 bg-gray-50/80 border-b border-gray-100">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 reveal">
-          <div>
-            <span class="font-mono text-xs font-semibold text-brand-600 uppercase">Комьюнити и менторы</span>
-            <h2 class="text-2xl sm:text-3xl font-bold text-gray-900 mt-1">Не поступай в одиночку: консультанты и чат Usagi</h2>
-            <p class="text-xs sm:text-sm text-gray-500 mt-1">Студенты, уже получившие гранты в Европе, Азии и США, помогут проверить твоё досье и мотивационное письмо.</p>
-          </div>
-          <a id="communityTelegramBtn" href="https://t.me/" target="_blank" rel="noopener" class="px-4 py-2.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-xl shadow-xs transition-colors">
-            ✈ Вступить в Telegram-комьюнити
-          </a>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs">
-          <div class="bg-white border border-gray-200 rounded-2xl p-5 space-y-4 card-hover reveal">
-            <div class="flex items-center gap-3">
-              <div class="w-11 h-11 rounded-full bg-brand-100 text-brand-700 font-bold flex items-center justify-center text-sm">АЙ</div>
-              <div>
-                <div class="font-bold text-gray-900">Айым · Италия (Siena / Bologna)</div>
-                <div class="text-[11px] text-brand-600 font-medium">Ментор по Италии · CEnT-S & DSU</div>
-              </div>
-            </div>
-            <p class="text-gray-600 leading-relaxed">
-              Помогу разобраться с подачей в итальянские вузы, подготовкой к CEnT-S, переводом и легализацией документов, а также оформлением стипендии DSU.
-            </p>
-            <button onclick="openCheckoutModal('Консультация с ментором: Италия (30 мин)', '$19 / ~9 500 ₸')" class="w-full py-2 bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 font-semibold rounded-lg">
-              Записаться на разбор · $19
-            </button>
-          </div>
-
-          <div class="bg-white border border-gray-200 rounded-2xl p-5 space-y-4 card-hover reveal">
-            <div class="flex items-center gap-3">
-              <div class="w-11 h-11 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center text-sm">АР</div>
-              <div>
-                <div class="font-bold text-gray-900">Арман · Китай (Tsinghua / CSC)</div>
-                <div class="text-[11px] text-emerald-700 font-medium">Ментор по Китаю · CSC & CSCA</div>
-              </div>
-            </div>
-            <p class="text-gray-600 leading-relaxed">
-              Разберём выбор между Type A и Type B гранта CSC, подготовку к тесту CSCA, написание Study Plan и общение с профессорами.
-            </p>
-            <button onclick="openCheckoutModal('Консультация с ментором: Китай CSC (30 мин)', '$19 / ~9 500 ₸')" class="w-full py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-semibold rounded-lg">
-              Записаться на разбор · $19
-            </button>
-          </div>
-
-          <div class="bg-white border border-gray-200 rounded-2xl p-5 space-y-4 card-hover reveal">
-            <div class="flex items-center gap-3">
-              <div class="w-11 h-11 rounded-full bg-amber-100 text-amber-800 font-bold flex items-center justify-center text-sm">МН</div>
-              <div>
-                <div class="font-bold text-gray-900">Мадина · Корея & Германия</div>
-                <div class="text-[11px] text-amber-800 font-medium">Ментор по GKS, TOPIK & DAAD</div>
-              </div>
-            </div>
-            <p class="text-gray-600 leading-relaxed">
-              Помогу собрать пакет на государственную стипендию Кореи GKS, подготовиться к интервью и проверить документы для uni-assist в Германии.
-            </p>
-            <button onclick="openCheckoutModal('Консультация с ментором: Корея / Германия (30 мин)', '$19 / ~9 500 ₸')" class="w-full py-2 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-semibold rounded-lg">
-              Записаться на разбор · $19
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- РАЗДЕЛ: ОТЗЫВЫ                                                        -->
-    <!-- ===================================================================== -->
-    <section id="reviews-section" class="py-16 bg-white border-b border-gray-100">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
-        <div class="text-center max-w-2xl mx-auto space-y-2 reveal">
-          <span class="font-mono text-xs font-semibold text-brand-600 uppercase">Отзывы студентов</span>
-          <h2 class="text-2xl sm:text-3xl font-bold text-gray-900">Почему абитуриенты выбирают Usagi</h2>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs">
-          <div class="p-6 rounded-2xl bg-gray-50 border border-gray-200 space-y-4 card-hover reveal">
-            <div class="text-amber-500 text-sm">★★★★★</div>
-            <p class="text-gray-700 leading-relaxed">
-              «Наконец-то все экзамены и гранты в одном окне! Очень помогла статья про CEnT-S и чек-лист документов для стипендии DSU в Италии — сэкономила кучу нервов и денег».
-            </p>
-            <div class="pt-2 border-t border-gray-200/70 flex items-center gap-3">
-              <div class="w-8 h-8 rounded-full bg-brand-600 text-white font-bold flex items-center justify-center">АК</div>
-              <div>
-                <div class="font-bold text-gray-900">Алина К.</div>
-                <div class="text-[11px] text-gray-500">Поступление в Италию · Бакалавриат</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="p-6 rounded-2xl bg-gray-50 border border-gray-200 space-y-4 card-hover reveal">
-            <div class="text-amber-500 text-sm">★★★★★</div>
-            <p class="text-gray-700 leading-relaxed">
-              «Удобно, что мой кабинет при регистрации сразу пустой и защищён PIN-кодом. Загрузил сканы, записался на курс подготовки и отправил письмо в вуз по поводу CSCA и HSK».
-            </p>
-            <div class="pt-2 border-t border-gray-200/70 flex items-center gap-3">
-              <div class="w-8 h-8 rounded-full bg-brand-600 text-white font-bold flex items-center justify-center">ДМ</div>
-              <div>
-                <div class="font-bold text-gray-900">Данияр М.</div>
-                <div class="text-[11px] text-gray-500">Грант CSC · Китай</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="p-6 rounded-2xl bg-gray-50 border border-gray-200 space-y-4 card-hover reveal">
-            <div class="text-amber-500 text-sm">★★★★★</div>
-            <p class="text-gray-700 leading-relaxed">
-              «Зайчик на логотипе топ, а сам сайт максимально понятный. Опросник сразу отфильтровал стипендии в Корее и Германии под мои оценки и уровень английского».
-            </p>
-            <div class="pt-2 border-t border-gray-200/70 flex items-center gap-3">
-              <div class="w-8 h-8 rounded-full bg-brand-600 text-white font-bold flex items-center justify-center">СТ</div>
-              <div>
-                <div class="font-bold text-gray-900">София Т.</div>
-                <div class="text-[11px] text-gray-500">Трек GKS & DAAD</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- РАЗДЕЛ: ТАРИФЫ И ФИНАНСИРОВАНИЕ                                       -->
-    <!-- ===================================================================== -->
-    <section id="landing-pricing" class="py-16 bg-gray-50/70">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
-        <div class="text-center max-w-2xl mx-auto space-y-2 reveal">
-          <span class="font-mono text-xs font-semibold text-brand-600 uppercase">Тарифы и услуги</span>
-          <h2 class="text-2xl sm:text-3xl font-bold text-gray-900">Прозрачные условия для самостоятельных и тех, кому нужна поддержка</h2>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div class="bg-white p-6 rounded-2xl border border-gray-200 flex flex-col justify-between space-y-5 card-hover reveal">
-            <div class="space-y-3">
-              <div class="font-bold text-base text-gray-900">Free (Базовый)</div>
-              <div class="text-3xl font-extrabold font-mono text-gray-900">$0 <span class="text-xs font-normal text-gray-500">/ навсегда</span></div>
-              <ul class="space-y-2 text-xs text-gray-600 pt-2 border-t border-gray-100">
-                <li>✓ База грантов и экзаменов по всем странам</li>
-                <li>✓ Личный кабинет, опросник и статьи</li>
-                <li>✓ 5 запросов в день к Usagi Copilot</li>
-              </ul>
-            </div>
-            <button onclick="openAuthScreen('register')" class="w-full py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-900 text-xs font-semibold rounded-lg transition-colors">
-              Начать бесплатно
-            </button>
-          </div>
-
-          <div class="bg-white p-6 rounded-2xl border-2 border-brand-600 shadow-lg flex flex-col justify-between space-y-5 card-hover reveal relative">
-            <span class="absolute -top-3 right-5 bg-brand-600 text-white font-mono text-[10px] font-bold px-2.5 py-0.5 rounded-full">ПОПУЛЯРНЫЙ</span>
-            <div class="space-y-3">
-              <div class="font-bold text-base text-gray-900">Usagi Pro</div>
-              <div class="text-3xl font-extrabold font-mono text-gray-900">$9 <span class="text-xs font-normal text-gray-500">/ мес (~4 500 ₸)</span></div>
-              <ul class="space-y-2 text-xs text-gray-600 pt-2 border-t border-gray-100">
-                <li>✓ Безлимитный Usagi Copilot без ограничений</li>
-                <li>✓ Полное хранилище документов + PIN-защита</li>
-                <li>✓ Прямая подача заявок в вузы и ИИ-почта</li>
-              </ul>
-            </div>
-            <button onclick="openAuthScreen('register')" class="w-full py-2.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-lg transition-colors">
-              Подключить Usagi Pro
-            </button>
-          </div>
-
-          <div class="bg-white p-6 rounded-2xl border border-gray-200 flex flex-col justify-between space-y-5 card-hover reveal">
-            <div class="space-y-3">
-              <div class="font-bold text-base text-gray-900">Season Pass (6 мес)</div>
-              <div class="text-3xl font-extrabold font-mono text-gray-900">$39 <span class="text-xs font-normal text-gray-500">разово (~19 500 ₸)</span></div>
-              <ul class="space-y-2 text-xs text-gray-600 pt-2 border-t border-gray-100">
-                <li>✓ Полный доступ Pro на весь сезон поступления</li>
-                <li>✓ Аудит мотивационного письма и CV ментором</li>
-                <li>✓ Проверка пакета на грант (DSU / CSC / GKS)</li>
-              </ul>
-            </div>
-            <button onclick="openAuthScreen('register')" class="w-full py-2.5 bg-gray-900 hover:bg-gray-800 text-white text-xs font-semibold rounded-lg transition-colors">
-              Выбрать Season Pass
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- ПОЛНОЦЕННЫЙ НИЖНИЙ БЛОК (FOOTER С СОЦСЕТЯМИ И ПРАВАМИ)                 -->
-    <!-- ===================================================================== -->
-    <footer class="bg-gray-950 text-gray-300 pt-14 pb-8 border-t border-gray-800">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8">
-          <!-- Колонка бренда и соцсетей -->
-          <div class="lg:col-span-4 space-y-4">
-            <div class="flex items-center gap-2.5">
-              <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-white">
-                <svg class="w-6 h-6 usagi-mascot" viewBox="0 0 64 64" fill="none">
+            <div class="relative flex flex-col items-center text-center space-y-5 py-4">
+              <!-- Крупный анимированный маскот Usagi -->
+              <div class="w-36 h-36 rounded-3xl bg-white/15 backdrop-blur-md border border-white/25 flex items-center justify-center shadow-inner">
+                <svg class="w-28 h-28 usagi-mascot text-white" viewBox="0 0 64 64" fill="none">
                   <g class="usagi-ear">
                     <ellipse cx="29" cy="14" rx="4.2" ry="11" transform="rotate(-14 29 14)" fill="currentColor"/>
                     <ellipse cx="38" cy="15" rx="4" ry="10.5" transform="rotate(18 38 15)" fill="currentColor"/>
                   </g>
                   <polygon points="15,27 31,21 47,27 31,33" fill="currentColor"/>
                   <path d="M22 29.5v5c0 2 4 3.5 9 3.5s9-1.5 9-3.5v-5" fill="currentColor"/>
+                  <g class="usagi-tassel">
+                    <path d="M45 27.5v8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    <circle cx="45" cy="36.5" r="1.8" fill="currentColor"/>
+                  </g>
                   <path d="M21 38c-5 0-9 3.8-9 8.5 0 4.5 3.6 8 8.2 8.2-.2-2.8 1.8-5.2 4.6-5.2 2.7 0 4.8 2.2 4.8 5 0 .4 0 .8-.1 1.2h12.3c5.8 0 10.2-4.2 10.2-9.6 0-5.1-4.1-8.8-9.5-8.8-3.6 0-6.4 1.3-8.7 2.8-2.4-1.3-5.8-2.1-12.8-2.1Z" fill="currentColor"/>
+                  <circle cx="18.5" cy="44.5" r="2.2" fill="#4F46E5"/>
+                  <circle cx="53.5" cy="47.5" r="3.5" fill="currentColor"/>
+                  <circle cx="24.5" cy="54.2" r="3.4" fill="currentColor"/>
                 </svg>
               </div>
-              <span class="font-extrabold text-lg text-white tracking-tight">Usagi</span>
-            </div>
-            <p class="text-xs text-gray-400 leading-relaxed max-w-sm">
-              Единая платформа для поступления в университеты мира, подготовки к экзаменам (IELTS, SAT, CEnT-S, CSCA, HSK, TOPIK) и поиска грантов.
-            </p>
-            <!-- Кликабельные иконки соцсетей -->
-            <div class="flex items-center gap-2.5 pt-1">
-              <a href="https://t.me/" target="_blank" rel="noopener" aria-label="Telegram" class="w-9 h-9 rounded-lg bg-gray-900 hover:bg-brand-600 border border-gray-800 flex items-center justify-center text-gray-300 hover:text-white transition-colors">
-                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
-              </a>
-              <a href="https://instagram.com/" target="_blank" rel="noopener" aria-label="Instagram" class="w-9 h-9 rounded-lg bg-gray-900 hover:bg-brand-600 border border-gray-800 flex items-center justify-center text-gray-300 hover:text-white transition-colors">
-                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
-              </a>
-              <a href="https://tiktok.com/" target="_blank" rel="noopener" aria-label="TikTok" class="w-9 h-9 rounded-lg bg-gray-900 hover:bg-brand-600 border border-gray-800 flex items-center justify-center text-gray-300 hover:text-white transition-colors">
-                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
-              </a>
-              <a href="https://youtube.com/" target="_blank" rel="noopener" aria-label="YouTube" class="w-9 h-9 rounded-lg bg-gray-900 hover:bg-brand-600 border border-gray-800 flex items-center justify-center text-gray-300 hover:text-white transition-colors">
-                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
-              </a>
+
+              <div class="space-y-1">
+                <div class="text-xl font-extrabold tracking-tight">Usagi Admissions OS</div>
+                <p class="text-xs text-indigo-100">Гранты · Экзамены · Документы · Менторы</p>
+              </div>
+
+              <div class="flex flex-wrap justify-center gap-2 pt-1 text-[11px] font-mono">
+                <span class="px-2.5 py-1 rounded-full bg-white/15 border border-white/20">Google & Apple ID</span>
+                <span class="px-2.5 py-1 rounded-full bg-white/15 border border-white/20">PIN-хранилище</span>
+                <span class="px-2.5 py-1 rounded-full bg-white/15 border border-white/20">12+ стран</span>
+              </div>
             </div>
           </div>
+        </div>
+      </div>
+    </section>
 
-          <!-- Колонка 2: Платформа -->
-          <div class="lg:col-span-2 space-y-2.5 text-xs">
-            <div class="font-semibold text-white uppercase tracking-wider text-[11px]">Платформа</div>
-            <ul class="space-y-2 text-gray-400">
-              <li><button onclick="openAuthScreen('register')" class="hover:text-white transition-colors">Личный кабинет</button></li>
-              <li><a href="#countries-marquee" class="hover:text-white transition-colors">Каталог грантов</a></li>
-              <li><a href="#articles-section" class="hover:text-white transition-colors">Экзамены и тесты</a></li>
-              <li><a href="#landing-pricing" class="hover:text-white transition-colors">Тарифы Pro</a></li>
-            </ul>
+    <!-- Лента стран (Marquee) -->
+    <section id="countries-marquee" class="py-10 bg-gray-50/90 border-y border-gray-200/80 overflow-hidden">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 mb-5 flex items-center justify-between">
+        <div>
+          <span class="font-mono text-[11px] font-semibold text-brand-600 uppercase">Направления</span>
+          <h2 class="text-lg sm:text-xl font-bold text-gray-900">Страны, стипендии и экзамены</h2>
+        </div>
+        <button onclick="openAuthScreen('register')" class="text-xs font-semibold text-brand-600 hover:underline">Открыть каталог →</button>
+      </div>
+
+      <div class="marquee-wrapper w-full overflow-hidden py-2">
+        <div class="marquee-track gap-4 px-2">
+          <div class="w-60 shrink-0 bg-white p-4 rounded-xl border border-gray-200 shadow-2xs">
+            <div class="flex items-center justify-between mb-1"><span class="text-sm font-bold">🇮🇹 Италия</span><span class="font-mono text-[10px] bg-brand-50 text-brand-700 px-2 py-0.5 rounded">DSU</span></div>
+            <p class="text-[11px] text-gray-600">CEnT-S · TOLC · IMAT · IELTS</p>
+          </div>
+          <div class="w-60 shrink-0 bg-white p-4 rounded-xl border border-gray-200 shadow-2xs">
+            <div class="flex items-center justify-between mb-1"><span class="text-sm font-bold">🇨🇳 Китай</span><span class="font-mono text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded">CSC</span></div>
+            <p class="text-[11px] text-gray-600">CSCA · HSK 4–6 · IELTS</p>
+          </div>
+          <div class="w-60 shrink-0 bg-white p-4 rounded-xl border border-gray-200 shadow-2xs">
+            <div class="flex items-center justify-between mb-1"><span class="text-sm font-bold">🇰🇷 Южная Корея</span><span class="font-mono text-[10px] bg-brand-50 text-brand-700 px-2 py-0.5 rounded">GKS</span></div>
+            <p class="text-[11px] text-gray-600">TOPIK 3–6 · IELTS / TOEFL</p>
+          </div>
+          <div class="w-60 shrink-0 bg-white p-4 rounded-xl border border-gray-200 shadow-2xs">
+            <div class="flex items-center justify-between mb-1"><span class="text-sm font-bold">🇩🇪 Германия</span><span class="font-mono text-[10px] bg-amber-50 text-amber-800 px-2 py-0.5 rounded">DAAD</span></div>
+            <p class="text-[11px] text-gray-600">TestAS · TestDaF · Goethe C1</p>
+          </div>
+          <div class="w-60 shrink-0 bg-white p-4 rounded-xl border border-gray-200 shadow-2xs">
+            <div class="flex items-center justify-between mb-1"><span class="text-sm font-bold">🇺🇸 США</span><span class="font-mono text-[10px] bg-brand-50 text-brand-700 px-2 py-0.5 rounded">Fulbright</span></div>
+            <p class="text-[11px] text-gray-600">SAT / ACT · TOEFL · GRE</p>
+          </div>
+          <div class="w-60 shrink-0 bg-white p-4 rounded-xl border border-gray-200 shadow-2xs">
+            <div class="flex items-center justify-between mb-1"><span class="text-sm font-bold">🇬🇧 Великобритания</span><span class="font-mono text-[10px] bg-brand-50 text-brand-700 px-2 py-0.5 rounded">Chevening</span></div>
+            <p class="text-[11px] text-gray-600">IELTS UKVI · TMUA · UCAT</p>
+          </div>
+          <div class="w-60 shrink-0 bg-white p-4 rounded-xl border border-gray-200 shadow-2xs">
+            <div class="flex items-center justify-between mb-1"><span class="text-sm font-bold">🇯🇵 Япония</span><span class="font-mono text-[10px] bg-rose-50 text-rose-700 px-2 py-0.5 rounded">MEXT</span></div>
+            <p class="text-[11px] text-gray-600">EJU · JLPT · IELTS</p>
+          </div>
+          <div class="w-60 shrink-0 bg-white p-4 rounded-xl border border-gray-200 shadow-2xs">
+            <div class="flex items-center justify-between mb-1"><span class="text-sm font-bold">🇨🇦 Канада</span><span class="font-mono text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded">Vanier</span></div>
+            <p class="text-[11px] text-gray-600">IELTS Academic · TOEFL</p>
+          </div>
+          <!-- Повтор для бесшовности -->
+          <div class="w-60 shrink-0 bg-white p-4 rounded-xl border border-gray-200 shadow-2xs">
+            <div class="flex items-center justify-between mb-1"><span class="text-sm font-bold">🇮🇹 Италия</span><span class="font-mono text-[10px] bg-brand-50 text-brand-700 px-2 py-0.5 rounded">DSU</span></div>
+            <p class="text-[11px] text-gray-600">CEnT-S · TOLC · IMAT · IELTS</p>
+          </div>
+          <div class="w-60 shrink-0 bg-white p-4 rounded-xl border border-gray-200 shadow-2xs">
+            <div class="flex items-center justify-between mb-1"><span class="text-sm font-bold">🇨🇳 Китай</span><span class="font-mono text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded">CSC</span></div>
+            <p class="text-[11px] text-gray-600">CSCA · HSK 4–6 · IELTS</p>
+          </div>
+          <div class="w-60 shrink-0 bg-white p-4 rounded-xl border border-gray-200 shadow-2xs">
+            <div class="flex items-center justify-between mb-1"><span class="text-sm font-bold">🇰🇷 Южная Корея</span><span class="font-mono text-[10px] bg-brand-50 text-brand-700 px-2 py-0.5 rounded">GKS</span></div>
+            <p class="text-[11px] text-gray-600">TOPIK 3–6 · IELTS / TOEFL</p>
+          </div>
+          <div class="w-60 shrink-0 bg-white p-4 rounded-xl border border-gray-200 shadow-2xs">
+            <div class="flex items-center justify-between mb-1"><span class="text-sm font-bold">🇩🇪 Германия</span><span class="font-mono text-[10px] bg-amber-50 text-amber-800 px-2 py-0.5 rounded">DAAD</span></div>
+            <p class="text-[11px] text-gray-600">TestAS · TestDaF · Goethe C1</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Статьи и гайды по экзаменам -->
+    <section id="articles-section" class="py-16 bg-white border-b border-gray-100">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
+        <div class="reveal">
+          <span class="font-mono text-xs font-semibold text-brand-600 uppercase">База знаний</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-gray-900 mt-1">Какой экзамен лучше сдать и почему</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs">
+          <article class="bg-gray-50 border border-gray-200 rounded-2xl p-6 flex flex-col justify-between space-y-4 card-hover reveal">
+            <div class="space-y-2">
+              <span class="font-mono text-[10px] font-semibold text-brand-700 bg-brand-50 px-2.5 py-0.5 rounded-full">🇮🇹 Италия</span>
+              <h3 class="text-base font-bold text-gray-900 pt-1">CEnT-S, TOLC или SAT: что выбрать для Италии в 2027?</h3>
+              <p class="text-gray-600 leading-relaxed">Разбор единого теста CEnT-S на английском, профильных TOLC и когда выгоднее подаваться с SAT.</p>
+            </div>
+            <button onclick="openArticleModal(0)" class="text-brand-600 font-semibold hover:underline text-left">Читать статью →</button>
+          </article>
+
+          <article class="bg-gray-50 border border-gray-200 rounded-2xl p-6 flex flex-col justify-between space-y-4 card-hover reveal">
+            <div class="space-y-2">
+              <span class="font-mono text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">🌍 Язык</span>
+              <h3 class="text-base font-bold text-gray-900 pt-1">IELTS vs TOEFL vs Duolingo: какой тест даёт больше грантов?</h3>
+              <p class="text-gray-600 leading-relaxed">Почему IELTS остаётся главной базой для Европы и Азии и где принимают Duolingo English Test.</p>
+            </div>
+            <button onclick="openArticleModal(1)" class="text-brand-600 font-semibold hover:underline text-left">Читать статью →</button>
+          </article>
+
+          <article class="bg-gray-50 border border-gray-200 rounded-2xl p-6 flex flex-col justify-between space-y-4 card-hover reveal">
+            <div class="space-y-2">
+              <span class="font-mono text-[10px] font-semibold text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded-full">🇨🇳 Китай & 🇰🇷 Корея</span>
+              <h3 class="text-base font-bold text-gray-900 pt-1">CSCA, HSK и TOPIK: как повысить шансы на полный грант</h3>
+              <p class="text-gray-600 leading-relaxed">Как национальные тесты увеличивают стипендию и приоритет на грантах CSC и GKS.</p>
+            </div>
+            <button onclick="openArticleModal(2)" class="text-brand-600 font-semibold hover:underline text-left">Читать статью →</button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Комьюнити и консультанты -->
+    <section id="community-section" class="py-16 bg-gray-50/80 border-b border-gray-100">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 reveal">
+          <div>
+            <span class="font-mono text-xs font-semibold text-brand-600 uppercase">Комьюнити</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-gray-900 mt-1">Консультанты и чат абитуриентов</h2>
+          </div>
+          <a href="https://t.me/" target="_blank" rel="noopener" class="px-4 py-2.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-xl shadow-xs">
+            ✈ Вступить в Telegram-чат
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs">
+          <div class="bg-white border border-gray-200 rounded-2xl p-5 space-y-4 card-hover reveal">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-brand-100 text-brand-700 font-bold flex items-center justify-center">АЙ</div>
+              <div><div class="font-bold text-gray-900">Айым · Италия</div><div class="text-[11px] text-brand-600">Ментор по CEnT-S & DSU</div></div>
+            </div>
+            <p class="text-gray-600">Разбор поступления в государственные вузы Италии, подготовка к CEnT-S и оформление стипендии DSU.</p>
+            <button onclick="openCheckoutModal('Консультация: Италия (30 мин)', '$19 / ~9 500 ₸')" class="w-full py-2 bg-brand-50 text-brand-700 border border-brand-200 font-semibold rounded-lg">Записаться · $19</button>
           </div>
 
-          <!-- Колонка 3: Направления -->
-          <div class="lg:col-span-3 space-y-2.5 text-xs">
-            <div class="font-semibold text-white uppercase tracking-wider text-[11px]">Страны поступления</div>
-            <ul class="space-y-2 text-gray-400">
-              <li><button onclick="openAuthScreen('register')" class="hover:text-white transition-colors">Италия (CEnT-S · DSU)</button></li>
-              <li><button onclick="openAuthScreen('register')" class="hover:text-white transition-colors">Китай (CSCA · CSC · HSK)</button></li>
-              <li><button onclick="openAuthScreen('register')" class="hover:text-white transition-colors">Южная Корея (GKS · TOPIK)</button></li>
-              <li><button onclick="openAuthScreen('register')" class="hover:text-white transition-colors">Германия, США и UK</button></li>
-            </ul>
+          <div class="bg-white border border-gray-200 rounded-2xl p-5 space-y-4 card-hover reveal">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center">АР</div>
+              <div><div class="font-bold text-gray-900">Арман · Китай</div><div class="text-[11px] text-emerald-700">Ментор по CSC & CSCA</div></div>
+            </div>
+            <p class="text-gray-600">Выбор между Type A и Type B гранта CSC, подготовка к тесту CSCA и составление Study Plan.</p>
+            <button onclick="openCheckoutModal('Консультация: Китай CSC (30 мин)', '$19 / ~9 500 ₸')" class="w-full py-2 bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold rounded-lg">Записаться · $19</button>
           </div>
 
-          <!-- Колонка 4: Комьюнити и поддержка -->
-          <div class="lg:col-span-3 space-y-2.5 text-xs">
-            <div class="font-semibold text-white uppercase tracking-wider text-[11px]">Сообщество и помощь</div>
-            <ul class="space-y-2 text-gray-400">
-              <li><a href="#community-section" class="hover:text-white transition-colors">Консультанты-менторы</a></li>
-              <li><a href="#articles-section" class="hover:text-white transition-colors">Гайды по экзаменам</a></li>
-              <li><button onclick="openCheckoutModal('B2B Размещение курса в каталоге', '$39 / ~19 500 ₸')" class="hover:text-white transition-colors">Для языковых школ (B2B)</button></li>
-              <li><a href="mailto:hello@usagi-study.app" class="hover:text-white transition-colors">hello@usagi-study.app</a></li>
-            </ul>
+          <div class="bg-white border border-gray-200 rounded-2xl p-5 space-y-4 card-hover reveal">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-800 font-bold flex items-center justify-center">МН</div>
+              <div><div class="font-bold text-gray-900">Мадина · Корея & Германия</div><div class="text-[11px] text-amber-800">Ментор по GKS & DAAD</div></div>
+            </div>
+            <p class="text-gray-600">Сборка пакета на стипендию GKS в Корее, интервью и проверка документов для Германии.</p>
+            <button onclick="openCheckoutModal('Консультация: Корея / Германия (30 мин)', '$19 / ~9 500 ₸')" class="w-full py-2 bg-amber-50 text-amber-900 border border-amber-200 font-semibold rounded-lg">Записаться · $19</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Отзывы -->
+    <section id="reviews-section" class="py-16 bg-white border-b border-gray-100">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
+        <div class="text-center space-y-1 reveal">
+          <span class="font-mono text-xs font-semibold text-brand-600 uppercase">Отзывы</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-gray-900">Опыт студентов Usagi</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs">
+          <div class="p-6 rounded-2xl bg-gray-50 border border-gray-200 space-y-3 card-hover reveal">
+            <div class="text-amber-500">★★★★★</div>
+            <p class="text-gray-700 leading-relaxed">«Гайд по CEnT-S и чек-лист документов для стипендии DSU в Италии сэкономили мне сотни долларов на агентствах.»</p>
+            <div class="font-bold text-gray-900 pt-1">Алина К. · Италия</div>
+          </div>
+          <div class="p-6 rounded-2xl bg-gray-50 border border-gray-200 space-y-3 card-hover reveal">
+            <div class="text-amber-500">★★★★★</div>
+            <p class="text-gray-700 leading-relaxed">«Удобно, что все сканы лежат в одном защищённом кабинете и можно сразу записаться на подготовку к CSCA и HSK.»</p>
+            <div class="font-bold text-gray-900 pt-1">Данияр М. · Китай (CSC)</div>
+          </div>
+          <div class="p-6 rounded-2xl bg-gray-50 border border-gray-200 space-y-3 card-hover reveal">
+            <div class="text-amber-500">★★★★★</div>
+            <p class="text-gray-700 leading-relaxed">«Минималистичный интерфейс и живой маскот Usagi — опросник сразу подобрал гранты в Корее и Германии под мои оценки.»</p>
+            <div class="font-bold text-gray-900 pt-1">София Т. · Корея (GKS)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Тарифы -->
+    <section id="landing-pricing" class="py-16 bg-gray-50/70">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
+        <div class="text-center space-y-1 reveal">
+          <span class="font-mono text-xs font-semibold text-brand-600 uppercase">Тарифы</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-gray-900">Начните бесплатно</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="bg-white p-6 rounded-2xl border border-gray-200 flex flex-col justify-between space-y-5 card-hover reveal">
+            <div class="space-y-2"><div class="font-bold text-base">Free</div><div class="text-3xl font-extrabold font-mono">$0</div><p class="text-xs text-gray-500">База грантов, опросник и 5 ИИ-запросов в день.</p></div>
+            <button onclick="openAuthScreen('register')" class="w-full py-2.5 bg-gray-100 hover:bg-gray-200 text-xs font-semibold rounded-lg">Создать аккаунт</button>
+          </div>
+          <div class="bg-white p-6 rounded-2xl border-2 border-brand-600 shadow-lg flex flex-col justify-between space-y-5 card-hover reveal">
+            <div class="space-y-2"><div class="font-bold text-base">Usagi Pro</div><div class="text-3xl font-extrabold font-mono">$9 <span class="text-xs font-normal text-gray-500">/ мес</span></div><p class="text-xs text-gray-500">Безлимитный AI Copilot, PIN-хранилище и подача заявок.</p></div>
+            <button onclick="openAuthScreen('register')" class="w-full py-2.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-lg">Подключить Pro</button>
+          </div>
+          <div class="bg-white p-6 rounded-2xl border border-gray-200 flex flex-col justify-between space-y-5 card-hover reveal">
+            <div class="space-y-2"><div class="font-bold text-base">Season Pass</div><div class="text-3xl font-extrabold font-mono">$39 <span class="text-xs font-normal text-gray-500">/ 6 мес</span></div><p class="text-xs text-gray-500">Доступ на весь сезон + проверка документов ментором.</p></div>
+            <button onclick="openAuthScreen('register')" class="w-full py-2.5 bg-gray-900 hover:bg-gray-800 text-white text-xs font-semibold rounded-lg">Выбрать Season Pass</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Футер -->
+    <footer class="bg-gray-950 text-gray-300 pt-12 pb-8 border-t border-gray-800">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
+        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-white">
+              <svg class="w-6 h-6 usagi-mascot" viewBox="0 0 64 64" fill="none"><g class="usagi-ear"><ellipse cx="29" cy="14" rx="4.2" ry="11" transform="rotate(-14 29 14)" fill="currentColor"/><ellipse cx="38" cy="15" rx="4" ry="10.5" transform="rotate(18 38 15)" fill="currentColor"/></g><polygon points="15,27 31,21 47,27 31,33" fill="currentColor"/><path d="M22 29.5v5c0 2 4 3.5 9 3.5s9-1.5 9-3.5v-5" fill="currentColor"/><path d="M21 38c-5 0-9 3.8-9 8.5 0 4.5 3.6 8 8.2 8.2-.2-2.8 1.8-5.2 4.6-5.2 2.7 0 4.8 2.2 4.8 5 0 .4 0 .8-.1 1.2h12.3c5.8 0 10.2-4.2 10.2-9.6 0-5.1-4.1-8.8-9.5-8.8-3.6 0-6.4 1.3-8.7 2.8-2.4-1.3-5.8-2.1-12.8-2.1Z" fill="currentColor"/></svg>
+            </div>
+            <div>
+              <div class="font-extrabold text-white">Usagi</div>
+              <div class="text-xs text-gray-400">Global Admissions OS</div>
+            </div>
+          </div>
+
+          <!-- Соцсети -->
+          <div class="flex items-center gap-2.5">
+            <a href="https://t.me/" target="_blank" rel="noopener" aria-label="Telegram" class="w-9 h-9 rounded-lg bg-gray-900 hover:bg-brand-600 border border-gray-800 flex items-center justify-center text-gray-300 hover:text-white transition-colors">
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+            </a>
+            <a href="https://instagram.com/" target="_blank" rel="noopener" aria-label="Instagram" class="w-9 h-9 rounded-lg bg-gray-900 hover:bg-brand-600 border border-gray-800 flex items-center justify-center text-gray-300 hover:text-white transition-colors">
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+            </a>
+            <a href="https://tiktok.com/" target="_blank" rel="noopener" aria-label="TikTok" class="w-9 h-9 rounded-lg bg-gray-900 hover:bg-brand-600 border border-gray-800 flex items-center justify-center text-gray-300 hover:text-white transition-colors">
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
+            </a>
+            <a href="https://youtube.com/" target="_blank" rel="noopener" aria-label="YouTube" class="w-9 h-9 rounded-lg bg-gray-900 hover:bg-brand-600 border border-gray-800 flex items-center justify-center text-gray-300 hover:text-white transition-colors">
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+            </a>
           </div>
         </div>
 
-        <!-- Нижняя строка мелким шрифтом о защите прав -->
         <div class="pt-6 border-t border-gray-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-gray-500">
           <div>© 2026–2027 Usagi Global Admissions OS. Все права защищены.</div>
-          <div class="flex items-center gap-4">
-            <a href="#landing-pricing" class="hover:text-gray-300 transition-colors">Пользовательское соглашение</a>
-            <span>·</span>
-            <a href="#landing-pricing" class="hover:text-gray-300 transition-colors">Политика конфиденциальности и защита данных</a>
-          </div>
+          <div>Условия использования · Политика конфиденциальности</div>
         </div>
       </div>
     </footer>
   </div>
 
   <!-- ======================================================================= -->
-  <!-- ЭКРАН 1: АВТОРИЗАЦИЯ И РЕГИСТРАЦИЯ                                      -->
+  <!-- ЭКРАН 1: ДВУХКОЛОНОЧНЫЙ ЭКРАН ВХОДА / РЕГИСТРАЦИИ (GOOGLE + APPLE ID)   -->
   <!-- ======================================================================= -->
-  <div id="authScreen" class="hidden min-h-screen flex items-center justify-center p-4 bg-gradient-to-b from-brand-50/60 via-white to-gray-50">
-    <div class="w-full max-w-md bg-white border border-gray-200 rounded-2xl shadow-xl p-6 sm:p-8 space-y-6 animate-fade">
-      <div class="flex items-center justify-between">
-        <button onclick="backToLanding()" class="text-xs text-gray-500 hover:text-gray-900 flex items-center gap-1">
-          ← На главную
-        </button>
-        <span class="font-mono text-[10px] text-brand-600 bg-brand-50 px-2 py-0.5 rounded">Usagi ID</span>
+  <div id="authScreen" class="hidden min-h-screen grid grid-cols-1 lg:grid-cols-12 bg-white">
+    <!-- Левая колонка: чистая презентация (как на 1-м скриншоте) -->
+    <div class="hidden lg:flex lg:col-span-6 bg-gray-50 border-r border-gray-200 p-12 flex-col justify-between">
+      <button onclick="backToLanding()" class="flex items-center gap-2.5 self-start group">
+        <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-white">
+          <svg class="w-6 h-6 usagi-mascot" viewBox="0 0 64 64" fill="none"><g class="usagi-ear"><ellipse cx="29" cy="14" rx="4.2" ry="11" transform="rotate(-14 29 14)" fill="currentColor"/><ellipse cx="38" cy="15" rx="4" ry="10.5" transform="rotate(18 38 15)" fill="currentColor"/></g><polygon points="15,27 31,21 47,27 31,33" fill="currentColor"/><path d="M22 29.5v5c0 2 4 3.5 9 3.5s9-1.5 9-3.5v-5" fill="currentColor"/><path d="M21 38c-5 0-9 3.8-9 8.5 0 4.5 3.6 8 8.2 8.2-.2-2.8 1.8-5.2 4.6-5.2 2.7 0 4.8 2.2 4.8 5 0 .4 0 .8-.1 1.2h12.3c5.8 0 10.2-4.2 10.2-9.6 0-5.1-4.1-8.8-9.5-8.8-3.6 0-6.4 1.3-8.7 2.8-2.4-1.3-5.8-2.1-12.8-2.1Z" fill="currentColor"/></svg>
+        </div>
+        <span class="font-extrabold text-lg text-gray-900">Usagi</span>
+      </button>
+
+      <div class="max-w-md space-y-8">
+        <div class="space-y-3">
+          <h2 class="text-3xl font-extrabold tracking-tight text-gray-900 leading-tight">
+            Умная навигация для поступления за границу.
+          </h2>
+          <p class="text-sm text-gray-500 leading-relaxed">
+            Сравнивайте страны, готовьтесь к экзаменам и держите все документы в одном защищённом месте.
+          </p>
+        </div>
+
+        <div class="space-y-4 text-xs">
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center shrink-0 font-bold">🌐</div>
+            <div><div class="font-semibold text-gray-900">12+ стран в одном окне</div><div class="text-gray-500">Отслеживайте гранты и дедлайны по всем направлениям.</div></div>
+          </div>
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center shrink-0 font-bold">📝</div>
+            <div><div class="font-semibold text-gray-900">Все экзамены по странам</div><div class="text-gray-500">IELTS, SAT, CEnT-S, CSCA, HSK, TOPIK, TestAS и курсы подготовки.</div></div>
+          </div>
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center shrink-0 font-bold">🔒</div>
+            <div><div class="font-semibold text-gray-900">Личный кабинет с PIN-защитой</div><div class="text-gray-500">Чистый профиль для каждого нового пользователя.</div></div>
+          </div>
+        </div>
       </div>
 
-      <div class="flex flex-col items-center text-center space-y-2">
-        <div class="w-12 h-12 rounded-2xl bg-brand-600 flex items-center justify-center text-white shadow-md">
-          <svg class="w-8 h-8 usagi-mascot" viewBox="0 0 64 64" fill="none">
-            <g class="usagi-ear">
-              <ellipse cx="29" cy="14" rx="4.2" ry="11" transform="rotate(-14 29 14)" fill="currentColor"/>
-              <ellipse cx="38" cy="15" rx="4" ry="10.5" transform="rotate(18 38 15)" fill="currentColor"/>
-            </g>
-            <polygon points="15,27 31,21 47,27 31,33" fill="currentColor"/>
-            <path d="M22 29.5v5c0 2 4 3.5 9 3.5s9-1.5 9-3.5v-5" fill="currentColor"/>
-            <path d="M21 38c-5 0-9 3.8-9 8.5 0 4.5 3.6 8 8.2 8.2-.2-2.8 1.8-5.2 4.6-5.2 2.7 0 4.8 2.2 4.8 5 0 .4 0 .8-.1 1.2h12.3c5.8 0 10.2-4.2 10.2-9.6 0-5.1-4.1-8.8-9.5-8.8-3.6 0-6.4 1.3-8.7 2.8-2.4-1.3-5.8-2.1-12.8-2.1Z" fill="currentColor"/>
-            <circle cx="18.5" cy="44.5" r="2" fill="#4F46E5"/>
-          </svg>
+      <div class="text-xs text-gray-400">© 2026–2027 Usagi Admissions OS</div>
+    </div>
+
+    <!-- Правая колонка: форма официального входа -->
+    <div class="lg:col-span-6 flex items-center justify-center p-6 sm:p-12">
+      <div class="w-full max-w-sm space-y-6 animate-fade">
+        <div class="flex items-center justify-between lg:hidden">
+          <button onclick="backToLanding()" class="text-xs text-gray-500 hover:text-gray-900">← На главную</button>
+          <span class="font-bold text-sm text-brand-600">Usagi</span>
         </div>
-        <h1 class="text-xl font-bold tracking-tight text-gray-900">Вход в Usagi</h1>
-        <p class="text-xs text-gray-500">Создайте чистый личный кабинет за 10 секунд</p>
+
+        <div class="space-y-1.5">
+          <h1 id="authHeadingTitle" class="text-2xl font-bold tracking-tight text-gray-900">Создайте аккаунт Usagi</h1>
+          <p class="text-xs text-gray-500">Бесплатный старт для абитуриентов, поступающих за границу.</p>
+        </div>
+
+        <!-- Официальные кнопки Google и Apple -->
+        <div class="space-y-2.5">
+          <button type="button" onclick="officialOAuthLogin('google')" class="w-full py-2.5 px-4 bg-white hover:bg-gray-50 text-gray-800 border border-gray-300 rounded-lg text-xs font-semibold flex items-center justify-center gap-2.5 transition-colors shadow-2xs">
+            <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
+            Продолжить через Google
+          </button>
+
+          <button type="button" onclick="officialOAuthLogin('apple')" class="w-full py-2.5 px-4 bg-gray-900 hover:bg-black text-white rounded-lg text-xs font-semibold flex items-center justify-center gap-2.5 transition-colors shadow-2xs">
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>
+            Продолжить через Apple ID
+          </button>
+        </div>
+
+        <div class="relative flex items-center">
+          <div class="flex-grow border-t border-gray-200"></div>
+          <span class="flex-shrink mx-3 text-[10px] font-mono uppercase text-gray-400">или через email</span>
+          <div class="flex-grow border-t border-gray-200"></div>
+        </div>
+
+        <form onsubmit="handleEmailAuth(event)" class="space-y-3 text-xs">
+          <div id="authNameWrap">
+            <label class="block font-medium text-gray-700 mb-1">Имя</label>
+            <input id="authNameInput" type="text" placeholder="Ваше имя" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 text-gray-900 focus:outline-none focus:border-brand-600" />
+          </div>
+          <div>
+            <label class="block font-medium text-gray-700 mb-1">Email</label>
+            <input id="authEmailInput" type="email" required placeholder="Введите ваш email" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 text-gray-900 focus:outline-none focus:border-brand-600" />
+          </div>
+          <div>
+            <label class="block font-medium text-gray-700 mb-1">Пароль</label>
+            <input id="authPasswordInput" type="password" required minlength="6" placeholder="Минимум 6 символов" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 text-gray-900 focus:outline-none focus:border-brand-600" />
+          </div>
+          <button type="submit" id="authSubmitBtn" class="w-full py-2.5 px-4 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-lg shadow-xs transition-colors">
+            Создать аккаунт
+          </button>
+        </form>
+
+        <div class="text-center text-xs text-gray-500">
+          <span id="authSwitchPrompt">Уже есть аккаунт?</span>
+          <button type="button" id="authSwitchLink" onclick="toggleAuthMode()" class="text-brand-600 font-semibold hover:underline ml-1">Войти</button>
+        </div>
       </div>
-
-      <div class="grid grid-cols-2 p-1 bg-gray-100 rounded-lg text-xs font-medium">
-        <button type="button" id="authTabRegister" onclick="switchAuthMode('register')" class="py-1.5 rounded-md bg-white text-gray-900 shadow-2xs">Регистрация</button>
-        <button type="button" id="authTabLogin" onclick="switchAuthMode('login')" class="py-1.5 rounded-md text-gray-600">Вход в аккаунт</button>
-      </div>
-
-      <div class="space-y-2.5">
-        <button type="button" onclick="socialAuth('Google')" class="w-full py-2.5 px-4 bg-white hover:bg-gray-50 text-gray-800 border border-gray-300 rounded-lg text-xs font-semibold flex items-center justify-center gap-2.5">
-          <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
-          Продолжить через Google
-        </button>
-
-        <button type="button" onclick="socialAuth('Apple')" class="w-full py-2.5 px-4 bg-gray-900 hover:bg-black text-white rounded-lg text-xs font-semibold flex items-center justify-center gap-2.5">
-          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>
-          Продолжить через Apple ID
-        </button>
-      </div>
-
-      <form onsubmit="handleEmailAuth(event)" class="space-y-3 text-xs pt-1">
-        <div id="authNameWrap">
-          <label class="block font-medium text-gray-700 mb-1">Ваше имя</label>
-          <input id="authNameInput" type="text" placeholder="Например: Айым" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-gray-900" />
-        </div>
-        <div>
-          <label class="block font-medium text-gray-700 mb-1">Электронная почта</label>
-          <input id="authEmailInput" type="email" required placeholder="you@example.com" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-gray-900" />
-        </div>
-        <div>
-          <label class="block font-medium text-gray-700 mb-1">Пароль</label>
-          <input id="authPasswordInput" type="password" required minlength="6" placeholder="Минимум 6 символов" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-gray-900" />
-        </div>
-        <button type="submit" id="authSubmitBtn" class="w-full py-2.5 px-4 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-lg shadow-xs">
-          Создать новый аккаунт
-        </button>
-      </form>
     </div>
   </div>
 
@@ -845,9 +592,9 @@
   <div id="onboardingScreen" class="hidden min-h-screen flex items-center justify-center p-4 bg-gradient-to-b from-brand-50/60 via-white to-gray-50">
     <div class="w-full max-w-2xl bg-white border border-gray-200 rounded-2xl shadow-xl p-6 sm:p-8 space-y-6 animate-fade">
       <div class="space-y-1.5 border-b border-gray-100 pb-4">
-        <span class="font-mono text-[11px] font-semibold text-brand-600 bg-brand-50 px-2.5 py-0.5 rounded-full">ПЕРСОНАЛИЗАЦИЯ КАБИНЕТА USAGI</span>
+        <span class="font-mono text-[11px] font-semibold text-brand-600 bg-brand-50 px-2.5 py-0.5 rounded-full">НАСТРОЙКА ПРОФИЛЯ USAGI</span>
         <h2 class="text-xl font-bold text-gray-900 pt-1">Подберём гранты и университеты под вас</h2>
-        <p class="text-xs text-gray-500">Ваш кабинет создан с нуля — никаких чужих файлов. Ответьте на 4 вопроса, чтобы настроить программу.</p>
+        <p class="text-xs text-gray-500">Ваш кабинет создан с нуля — никаких чужих файлов. Ответьте на 4 вопроса.</p>
       </div>
 
       <form onsubmit="completeOnboarding(event)" class="space-y-5 text-xs">
@@ -865,89 +612,86 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block font-semibold text-gray-800 mb-1.5">2. На какую ступень поступаете?</label>
-            <select id="obLevelSelect" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 text-gray-900">
-              <option value="ALL">Показать все ступени</option>
+            <label class="block font-semibold text-gray-800 mb-1.5">2. Ступень обучения</label>
+            <select id="obLevelSelect" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5">
+              <option value="ALL">Все ступени</option>
               <option value="Бакалавриат">Бакалавриат</option>
               <option value="Магистратура">Магистратура</option>
             </select>
           </div>
           <div>
-            <label class="block font-semibold text-gray-800 mb-1.5">3. Какое финансирование ищете?</label>
-            <select id="obGrantSelect" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 text-gray-900">
-              <option value="ALL">Все варианты (гранты и льготы)</option>
-              <option value="Полный грант">Только полные гранты / стипендии</option>
-              <option value="Бесплатное обучение">Бесплатное обучение / госуниверситеты</option>
-              <option value="Частичная">Частичные стипендии / financial aid</option>
+            <label class="block font-semibold text-gray-800 mb-1.5">3. Финансирование</label>
+            <select id="obGrantSelect" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5">
+              <option value="ALL">Все варианты</option>
+              <option value="Полный грант">Только полные гранты</option>
+              <option value="Бесплатное обучение">Бесплатное обучение</option>
+              <option value="Частичная">Частичные стипендии</option>
             </select>
           </div>
         </div>
 
         <div>
-          <label class="block font-semibold text-gray-800 mb-1.5">4. Какие экзамены планируете сдавать или уже сдали?</label>
-          <input id="obExamsInput" type="text" placeholder="Например: IELTS 6.5, готовлюсь к CEnT-S / CSCA / SAT" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 text-gray-900" />
+          <label class="block font-semibold text-gray-800 mb-1.5">4. Какие экзамены планируете сдавать?</label>
+          <input id="obExamsInput" type="text" placeholder="IELTS, CEnT-S, CSCA, SAT, TOPIK..." class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5" />
         </div>
 
-        <div class="pt-2 flex items-center justify-between gap-3">
+        <div class="pt-2 flex items-center justify-between">
           <button type="button" onclick="skipOnboarding()" class="text-xs text-gray-500 hover:text-gray-800">Пропустить</button>
-          <button type="submit" class="px-6 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-lg shadow-xs">
-            Открыть кабинет Usagi →
-          </button>
+          <button type="submit" class="px-6 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-lg shadow-xs">Открыть кабинет →</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- ======================================================================= -->
-  <!-- ЭКРАН 3: РАБОЧИЙ КАБИНЕТ ПОЛЬЗОВАТЕЛЯ USAGI                             -->
+  <!-- ЭКРАН 3: ЛИЧНЫЙ КАБИНЕТ USAGI (КЛИК ПО ЛОГО ВЕРНЁТ НА ГЛАВНУЮ)          -->
   <!-- ======================================================================= -->
   <div id="appShell" class="hidden min-h-screen flex-col lg:flex-row">
     <header class="lg:hidden bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between sticky top-0 z-30">
-      <div class="flex items-center gap-2.5">
+      <button onclick="backToLanding()" title="На главную страницу" class="flex items-center gap-2">
         <div class="w-8 h-8 rounded-lg bg-brand-600 flex items-center justify-center text-white">
           <svg class="w-6 h-6 usagi-mascot" viewBox="0 0 64 64" fill="none"><ellipse cx="29" cy="14" rx="4.2" ry="11" transform="rotate(-14 29 14)" fill="currentColor"/><ellipse cx="38" cy="15" rx="4" ry="10.5" transform="rotate(18 38 15)" fill="currentColor"/><polygon points="15,27 31,21 47,27 31,33" fill="currentColor"/><path d="M22 29.5v5c0 2 4 3.5 9 3.5s9-1.5 9-3.5v-5" fill="currentColor"/><path d="M21 38c-5 0-9 3.8-9 8.5 0 4.5 3.6 8 8.2 8.2-.2-2.8 1.8-5.2 4.6-5.2 2.7 0 4.8 2.2 4.8 5 0 .4 0 .8-.1 1.2h12.3c5.8 0 10.2-4.2 10.2-9.6 0-5.1-4.1-8.8-9.5-8.8-3.6 0-6.4 1.3-8.7 2.8-2.4-1.3-5.8-2.1-12.8-2.1Z" fill="currentColor"/></svg>
         </div>
         <span class="font-bold text-gray-900">Usagi</span>
-      </div>
+      </button>
       <div class="flex items-center gap-2">
         <button onclick="switchTab('pricing')" class="text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-1.5 rounded-md">Pro</button>
-        <button onclick="toggleCopilot()" class="text-xs font-medium bg-brand-50 text-brand-700 border border-brand-200 px-2.5 py-1.5 rounded-md">AI</button>
         <button onclick="toggleMobileMenu()" class="p-2 rounded-md border border-gray-200 text-gray-600">☰</button>
       </div>
     </header>
 
     <aside id="sidebar" class="hidden lg:flex flex-col w-64 bg-white border-r border-gray-200 shrink-0 lg:h-screen lg:sticky lg:top-0 z-20">
+      <!-- Клик по логотипу слева вверху возвращает на приветственный главный сайт -->
       <div class="p-4 border-b border-gray-200 flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-lg bg-brand-600 flex items-center justify-center text-white shadow-xs">
+        <button onclick="backToLanding()" title="Перейти на главную страницу сайта" class="flex items-center gap-2.5 text-left group">
+          <div class="w-8 h-8 rounded-lg bg-brand-600 group-hover:bg-brand-700 flex items-center justify-center text-white shadow-xs transition-colors">
             <svg class="w-6 h-6 usagi-mascot" viewBox="0 0 64 64" fill="none"><g class="usagi-ear"><ellipse cx="29" cy="14" rx="4.2" ry="11" transform="rotate(-14 29 14)" fill="currentColor"/><ellipse cx="38" cy="15" rx="4" ry="10.5" transform="rotate(18 38 15)" fill="currentColor"/></g><polygon points="15,27 31,21 47,27 31,33" fill="currentColor"/><path d="M22 29.5v5c0 2 4 3.5 9 3.5s9-1.5 9-3.5v-5" fill="currentColor"/><path d="M21 38c-5 0-9 3.8-9 8.5 0 4.5 3.6 8 8.2 8.2-.2-2.8 1.8-5.2 4.6-5.2 2.7 0 4.8 2.2 4.8 5 0 .4 0 .8-.1 1.2h12.3c5.8 0 10.2-4.2 10.2-9.6 0-5.1-4.1-8.8-9.5-8.8-3.6 0-6.4 1.3-8.7 2.8-2.4-1.3-5.8-2.1-12.8-2.1Z" fill="currentColor"/></svg>
           </div>
           <div>
             <div class="flex items-center gap-1.5">
-              <span class="font-bold text-sm tracking-tight text-gray-900">Usagi</span>
+              <span class="font-bold text-sm tracking-tight text-gray-900 group-hover:text-brand-600 transition-colors">Usagi</span>
               <span id="planSidebarBadge" class="text-[10px] font-mono font-semibold bg-gray-100 text-gray-700 px-1.5 py-0.2 rounded border border-gray-200">FREE</span>
             </div>
-            <p id="providerBadgeLabel" class="text-[11px] text-gray-500">Email аккаунт</p>
+            <p class="text-[10px] text-gray-400 group-hover:text-brand-600 transition-colors">← На главный сайт</p>
           </div>
-        </div>
+        </button>
       </div>
 
       <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-        <div class="px-2.5 pb-1.5 text-[11px] font-medium uppercase tracking-wider text-gray-400">Навигация</div>
         <button onclick="switchTab('overview')" data-tab="overview" class="nav-btn w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-medium bg-brand-50 text-brand-700 border border-brand-200/70">
           <span>Обзор кабинета</span>
           <span id="navPctBadge" class="font-mono text-[10px] text-brand-600 bg-white px-1.5 py-0.5 rounded border border-brand-200">0%</span>
         </button>
         <button onclick="switchTab('universities')" data-tab="universities" class="nav-btn w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-medium text-gray-600 hover:bg-gray-100/80">
           <span>Гранты и Вузы</span>
-          <span id="sidebarMatchedCount" class="font-mono text-[10px] text-brand-600 bg-brand-50 px-1.5 py-0.5 rounded border border-brand-200/60">0</span>
+          <span id="sidebarMatchedCount" class="font-mono text-[10px] text-brand-600 bg-brand-50 px-1.5 py-0.5 rounded">0</span>
         </button>
         <button onclick="switchTab('exams')" data-tab="exams" class="nav-btn w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-medium text-gray-600 hover:bg-gray-100/80">
           <span>Экзамены и Курсы</span>
           <span id="examBookingsBadge" class="font-mono text-[10px] text-gray-600 bg-gray-100 px-1.5 py-0.5 rounded">0</span>
         </button>
         <button onclick="switchTab('documents')" data-tab="documents" class="nav-btn w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-medium text-gray-600 hover:bg-gray-100/80">
-          <span>База документов</span>
+          <span>Документы (Vault)</span>
           <span id="docBadgeCount" class="font-mono text-[10px] text-brand-700 bg-brand-50 border border-brand-200 px-1.5 py-0.5 rounded">0/6</span>
         </button>
         <button onclick="switchTab('apply')" data-tab="apply" class="nav-btn w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-medium text-gray-600 hover:bg-gray-100/80">
@@ -955,17 +699,16 @@
           <span id="appsCountBadge" class="font-mono text-[10px] text-gray-600 bg-gray-100 px-1.5 py-0.5 rounded">0</span>
         </button>
         <button onclick="switchTab('aimail')" data-tab="aimail" class="nav-btn w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-medium text-gray-600 hover:bg-gray-100/80">
-          <span>ИИ-Почта (Email)</span>
+          <span>ИИ-Почта</span>
         </button>
         <button onclick="switchTab('pricing')" data-tab="pricing" class="nav-btn w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-medium text-gray-600 hover:bg-gray-100/80">
-          <span>Тарифы и оплата</span>
+          <span>Тарифы и Pro</span>
           <span class="font-mono text-[10px] text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded">PRO</span>
         </button>
         <button onclick="switchTab('security')" data-tab="security" class="nav-btn w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-medium text-gray-600 hover:bg-gray-100/80">
-          <span>Кибербезопасность</span>
+          <span>Безопасность</span>
           <span class="font-mono text-[10px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">PIN</span>
         </button>
-        <div class="pt-3 px-2.5 pb-1 text-[11px] font-medium uppercase tracking-wider text-gray-400">Помощник</div>
         <button onclick="toggleCopilot()" class="w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-medium text-gray-600 hover:bg-gray-100/80">
           <span>✧ Usagi Copilot</span>
           <span id="aiQuotaPill" class="font-mono text-[10px] text-brand-700 bg-brand-50 border border-brand-200 px-1.5 py-0.5 rounded">5/5</span>
@@ -979,9 +722,7 @@
             <button onclick="reopenOnboarding()" class="text-[10px] text-brand-600 hover:underline font-medium">Опросник</button>
           </div>
           <p id="sidebarUserEmail" class="text-[11px] font-mono text-gray-500 truncate">user@example.com</p>
-          <button onclick="switchTab('pricing')" class="mt-1.5 w-full py-1 px-2 bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 text-[10px] font-semibold rounded">
-            ★ Улучшить тариф до Pro
-          </button>
+          <p id="providerBadgeLabel" class="text-[10px] text-gray-400">Вход: Email</p>
         </div>
         <button onclick="logoutUser()" class="w-full py-1.5 px-3 bg-white hover:bg-red-50 text-gray-700 hover:text-red-700 border border-gray-200 hover:border-red-200 text-xs font-medium rounded-md">
           Выйти из аккаунта
@@ -992,89 +733,100 @@
     <main class="flex-1 min-w-0 flex flex-col">
       <div class="hidden lg:flex items-center justify-between bg-white border-b border-gray-200 px-8 py-3 sticky top-0 z-10">
         <div class="flex items-center gap-2 text-xs text-gray-500">
-          <span>Usagi</span><span>/</span><span id="breadcrumbCurrent" class="font-medium text-gray-900">Обзор кабинета</span>
+          <button onclick="backToLanding()" class="hover:text-brand-600 font-medium">Usagi</button><span>/</span><span id="breadcrumbCurrent" class="font-medium text-gray-900">Обзор кабинета</span>
         </div>
         <div class="flex items-center gap-2.5">
-          <button onclick="switchTab('pricing')" class="text-xs font-medium bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-3 py-1.5 rounded-md">★ Тарифы и Pro</button>
-          <button onclick="switchTab('documents')" class="text-xs font-medium bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 px-3 py-1.5 rounded-md">+ Загрузить документ</button>
+          <button onclick="switchTab('pricing')" class="text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1.5 rounded-md">★ Тарифы и Pro</button>
           <button onclick="toggleCopilot()" class="text-xs font-medium bg-brand-600 hover:bg-brand-700 text-white px-3 py-1.5 rounded-md shadow-xs">Спросить Usagi AI</button>
         </div>
       </div>
 
-      <div class="p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
+      <div class="p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto space-y-6">
         <!-- ОБЗОР -->
         <section id="tab-overview" class="tab-section space-y-6 animate-fade">
           <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
-              <h1 id="welcomeUserHeading" class="text-xl sm:text-2xl font-semibold tracking-tight text-gray-900">Добро пожаловать в Usagi</h1>
-              <p id="userPreferencesSummary" class="text-xs sm:text-sm text-gray-500 mt-1">Ваш личный кабинет создан с нуля. Загрузите документы и выберите гранты.</p>
+              <h1 id="welcomeUserHeading" class="text-xl sm:text-2xl font-semibold text-gray-900">Добро пожаловать в Usagi</h1>
+              <p id="userPreferencesSummary" class="text-xs text-gray-500 mt-1">Ваш личный кабинет создан с нуля.</p>
             </div>
             <div class="flex items-center gap-2">
-              <button onclick="switchTab('documents')" class="text-xs font-medium bg-white hover:bg-brand-50 text-brand-700 border border-brand-200 px-3 py-2 rounded-md">Загрузить документы</button>
-              <button onclick="switchTab('apply')" class="text-xs font-medium bg-brand-600 hover:bg-brand-700 text-white px-3 py-2 rounded-md">Подать заявку в вуз</button>
+              <button onclick="switchTab('documents')" class="text-xs font-medium bg-white border border-brand-200 text-brand-700 px-3 py-2 rounded-md">Загрузить документы</button>
+              <button onclick="switchTab('apply')" class="text-xs font-medium bg-brand-600 text-white px-3 py-2 rounded-md">Подать заявку</button>
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             <div class="bg-white subtle-border rounded-lg p-4 card-hover">
-              <div class="flex items-center justify-between text-xs text-gray-500"><span>База документов</span><span class="font-mono text-brand-700 bg-brand-50 border border-brand-200 px-1.5 py-0.5 rounded">Досье</span></div>
+              <div class="text-xs text-gray-500">База документов</div>
               <div class="mt-2 flex items-baseline gap-2"><span id="kpiReadiness" class="text-2xl font-semibold font-mono text-gray-900">0%</span><span id="kpiDocsFraction" class="text-xs text-gray-500">0 из 6</span></div>
               <div class="mt-3 w-full h-1.5 bg-gray-100 rounded-full overflow-hidden"><div id="kpiReadinessBar" class="h-full bg-brand-600 rounded-full transition-all duration-500" style="width: 0%"></div></div>
             </div>
             <div class="bg-white subtle-border rounded-lg p-4 card-hover">
-              <div class="flex items-center justify-between text-xs text-gray-500"><span>Подобрано программ</span><span class="font-mono text-brand-600">По опроснику</span></div>
-              <div class="mt-2 flex items-baseline gap-2"><span id="kpiMatchedPrograms" class="text-2xl font-semibold font-mono text-gray-900">0</span><span class="text-xs text-gray-500">грантов и вузов</span></div>
+              <div class="text-xs text-gray-500">Подобрано грантов</div>
+              <div class="mt-2 flex items-baseline gap-2"><span id="kpiMatchedPrograms" class="text-2xl font-semibold font-mono text-gray-900">0</span><span class="text-xs text-gray-500">программ</span></div>
               <p class="mt-3 text-[11px] text-brand-600 font-medium cursor-pointer hover:underline" onclick="switchTab('universities')">Открыть подборку →</p>
             </div>
             <div class="bg-white subtle-border rounded-lg p-4 card-hover">
-              <div class="flex items-center justify-between text-xs text-gray-500"><span>Экзамены и курсы</span><span class="font-mono text-gray-600">Записи</span></div>
-              <div class="mt-2 flex items-baseline gap-2"><span id="kpiExamBookings" class="text-2xl font-semibold font-mono text-gray-900">0</span><span class="text-xs text-gray-500">активных записей</span></div>
+              <div class="text-xs text-gray-500">Записи на экзамены</div>
+              <div class="mt-2 flex items-baseline gap-2"><span id="kpiExamBookings" class="text-2xl font-semibold font-mono text-gray-900">0</span><span class="text-xs text-gray-500">активных</span></div>
               <p class="mt-3 text-[11px] text-gray-500 cursor-pointer hover:underline" onclick="switchTab('exams')">IELTS · SAT · CEnT-S · CSCA →</p>
             </div>
             <div class="bg-white subtle-border rounded-lg p-4 card-hover">
-              <div class="flex items-center justify-between text-xs text-gray-500"><span>Тариф аккаунта</span><span id="kpiPlanTag" class="font-mono text-gray-700 bg-gray-100 border border-gray-200 px-1.5 py-0.5 rounded">Free</span></div>
+              <div class="flex items-center justify-between text-xs text-gray-500"><span>Тариф</span><span id="kpiPlanTag" class="font-mono text-gray-700 bg-gray-100 px-1.5 py-0.5 rounded">Free</span></div>
               <div class="mt-2 flex items-baseline gap-2"><span id="kpiQuotaText" class="text-2xl font-semibold font-mono text-gray-900">5 / 5</span><span class="text-xs text-gray-500">AI-запросов</span></div>
-              <p class="mt-3 text-[11px] text-brand-600 font-medium cursor-pointer hover:underline" onclick="switchTab('pricing')">Открыть тарифы Pro →</p>
-            </div>
-          </div>
-
-          <div class="bg-white subtle-border rounded-lg p-5 space-y-4">
-            <h2 class="text-sm font-semibold text-gray-900 border-b border-gray-100 pb-3">С чего начать работу в Usagi</h2>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-              <div class="p-4 rounded-lg bg-gray-50 border border-gray-200 space-y-2 card-hover">
-                <span class="font-mono text-[10px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded">1. ДОКУМЕНТЫ</span>
-                <div class="font-semibold text-gray-900">Загрузите свои файлы</div>
-                <p class="text-gray-600">Ваша база сейчас пуста. Загрузите паспорт, выписку оценок и языковой сертификат под защиту PIN-кода.</p>
-                <button onclick="switchTab('documents')" class="text-brand-600 font-semibold hover:underline">Перейти в базу документов →</button>
-              </div>
-              <div class="p-4 rounded-lg bg-gray-50 border border-gray-200 space-y-2 card-hover">
-                <span class="font-mono text-[10px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded">2. ЭКЗАМЕНЫ И КУРСЫ</span>
-                <div class="font-semibold text-gray-900">Запишитесь на тесты</div>
-                <p class="text-gray-600">IELTS, SAT, CEnT-S, CSCA, HSK, TOPIK, TestAS — выберите нужный экзамен или курс подготовки.</p>
-                <button onclick="switchTab('exams')" class="text-brand-600 font-semibold hover:underline">Открыть экзамены и курсы →</button>
-              </div>
-              <div class="p-4 rounded-lg bg-gray-50 border border-gray-200 space-y-2 card-hover">
-                <span class="font-mono text-[10px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded">3. ПОДАЧА В ВУЗ</span>
-                <div class="font-semibold text-gray-900">Отправьте заявку с сайта</div>
-                <p class="text-gray-600">Выберите грант или университет, отметьте свои загруженные файлы и отправьте заявку.</p>
-                <button onclick="switchTab('apply')" class="text-brand-600 font-semibold hover:underline">Подать заявку →</button>
-              </div>
+              <p class="mt-3 text-[11px] text-brand-600 font-medium cursor-pointer hover:underline" onclick="switchTab('pricing')">Открыть Pro →</p>
             </div>
           </div>
         </section>
 
-        <!-- ГРАНТЫ И ВУЗЫ -->
+        <!-- ДОКУМЕНТЫ (В СТИЛЕ СКРИНШОТА С КНОПКОЙ UPLOAD) -->
+        <section id="tab-documents" class="tab-section hidden space-y-6 animate-fade">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-xl font-semibold text-gray-900">Документы абитуриента (Documents)</h1>
+              <p class="text-xs text-gray-500 mt-1">Загружайте файлы напрямую в каждую категорию под защиту PIN-кода</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="toggleVaultLock()" class="text-xs font-medium bg-white border border-gray-200 px-3 py-1.5 rounded-md">🔒 Блокировка PIN</button>
+              <div class="bg-white border border-gray-200 px-3 py-1.5 rounded-md text-xs">Готово: <span id="docsVerifiedCounter" class="font-mono font-semibold text-brand-600">0 из 6</span></div>
+            </div>
+          </div>
+
+          <div id="vaultLockedScreen" class="hidden bg-white subtle-border rounded-lg p-8 text-center max-w-md mx-auto space-y-4">
+            <h2 class="text-base font-semibold text-gray-900">Хранилище заблокировано</h2>
+            <div class="flex gap-2 justify-center"><input id="vaultUnlockPinInput" type="password" maxlength="4" placeholder="PIN" class="w-28 text-center font-mono text-sm bg-gray-50 border border-gray-200 rounded-md px-3 py-2" /><button onclick="unlockVaultWithPin()" class="px-4 py-2 bg-brand-600 text-white text-xs font-medium rounded-md">Открыть</button></div>
+          </div>
+
+          <!-- Скрытый input для быстрой загрузки прямо по кнопке в карточке -->
+          <input id="quickDocFileInput" type="file" accept=".pdf,.jpg,.jpeg,.png,.docx" class="hidden" onchange="handleQuickSlotUpload(event)" />
+
+          <div id="vaultContentArea">
+            <div id="documentsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+          </div>
+        </section>
+
+        <!-- ГРАНТЫ И ВУЗЫ (ПОИСК + ПИЛЮЛИ-ФИЛЬТРЫ КАК НА СКРИНШОТЕ) -->
         <section id="tab-universities" class="tab-section hidden space-y-6 animate-fade">
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div><h1 class="text-xl font-semibold text-gray-900">Подобранные гранты, стипендии и вузы</h1><p class="text-xs text-gray-500 mt-1">Отфильтровано по вашему опроснику</p></div>
-            <div class="text-xs font-mono text-gray-500 bg-white border border-gray-200 px-3 py-1.5 rounded-md">Показано: <span id="filteredCount" class="font-semibold text-brand-600">0</span></div>
+          <div class="text-center max-w-2xl mx-auto space-y-2 pt-2">
+            <h1 class="text-2xl font-bold text-gray-900">Найдите свой университет и грант</h1>
+            <p class="text-xs text-gray-500">Фильтруйте по стране, финансированию и экзаменам</p>
+            <div class="pt-2">
+              <input id="filterSearch" oninput="renderCatalog()" type="text" placeholder="🔍 Поиск по названию вуза, гранта или стране (CSC, GKS, DSU, Bologna, KAIST...)" class="w-full text-xs bg-white border border-gray-300 rounded-xl px-4 py-3 shadow-2xs focus:outline-none focus:border-brand-600" />
+            </div>
           </div>
-          <div class="bg-white subtle-border rounded-lg p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <div><label class="block text-[11px] font-medium text-gray-500 mb-1">Страна</label><select id="filterCountry" onchange="renderCatalog()" class="w-full text-xs bg-gray-50 border border-gray-200 rounded-md px-2.5 py-2"><option value="PREF">По моему опроснику</option><option value="ALL">Все страны</option><option value="Китай">🇨🇳 Китай</option><option value="Южная Корея">🇰🇷 Южная Корея</option><option value="Италия">🇮🇹 Италия</option><option value="Германия">🇩🇪 Германия</option><option value="США">🇺🇸 США</option><option value="Великобритания">🇬🇧 Великобритания</option></select></div>
-            <div><label class="block text-[11px] font-medium text-gray-500 mb-1">Уровень</label><select id="filterLevel" onchange="renderCatalog()" class="w-full text-xs bg-gray-50 border border-gray-200 rounded-md px-2.5 py-2"><option value="ALL">Все уровни</option><option value="Бакалавриат">Бакалавриат</option><option value="Магистратура">Магистратура</option><option value="Все ступени">Все ступени</option></select></div>
-            <div><label class="block text-[11px] font-medium text-gray-500 mb-1">Финансирование</label><select id="filterGrant" onchange="renderCatalog()" class="w-full text-xs bg-gray-50 border border-gray-200 rounded-md px-2.5 py-2"><option value="ALL">Любой формат</option><option value="Полный грант">Полный грант / стипендия</option><option value="Бесплатное обучение">Бесплатное обучение / госуз</option><option value="Частичная">Частичная помощь / aid</option></select></div>
-            <div><label class="block text-[11px] font-medium text-gray-500 mb-1">Поиск</label><input id="filterSearch" oninput="renderCatalog()" type="text" placeholder="CSC, GKS, DSU, DAAD..." class="w-full text-xs bg-gray-50 border border-gray-200 rounded-md px-2.5 py-2" /></div>
+
+          <!-- Пилюли-фильтры по странам -->
+          <div class="flex flex-wrap items-center justify-center gap-2 text-xs">
+            <button onclick="setCountryPill('PREF')" data-cpill="PREF" class="cpill-btn px-3.5 py-1.5 rounded-full bg-brand-600 text-white font-medium">По опроснику</button>
+            <button onclick="setCountryPill('ALL')" data-cpill="ALL" class="cpill-btn px-3.5 py-1.5 rounded-full bg-white border border-gray-200 text-gray-700 hover:border-brand-300">Все страны</button>
+            <button onclick="setCountryPill('Италия')" data-cpill="Италия" class="cpill-btn px-3.5 py-1.5 rounded-full bg-white border border-gray-200 text-gray-700 hover:border-brand-300">🇮🇹 Италия</button>
+            <button onclick="setCountryPill('Китай')" data-cpill="Китай" class="cpill-btn px-3.5 py-1.5 rounded-full bg-white border border-gray-200 text-gray-700 hover:border-brand-300">🇨🇳 Китай</button>
+            <button onclick="setCountryPill('Южная Корея')" data-cpill="Южная Корея" class="cpill-btn px-3.5 py-1.5 rounded-full bg-white border border-gray-200 text-gray-700 hover:border-brand-300">🇰🇷 Корея</button>
+            <button onclick="setCountryPill('Германия')" data-cpill="Германия" class="cpill-btn px-3.5 py-1.5 rounded-full bg-white border border-gray-200 text-gray-700 hover:border-brand-300">🇩🇪 Германия</button>
+            <button onclick="setCountryPill('США')" data-cpill="США" class="cpill-btn px-3.5 py-1.5 rounded-full bg-white border border-gray-200 text-gray-700 hover:border-brand-300">🇺🇸 США</button>
+            <button onclick="setCountryPill('Великобритания')" data-cpill="Великобритания" class="cpill-btn px-3.5 py-1.5 rounded-full bg-white border border-gray-200 text-gray-700 hover:border-brand-300">🇬🇧 UK</button>
           </div>
+
           <div id="catalogGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </section>
 
@@ -1083,43 +835,17 @@
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div><h1 class="text-xl font-semibold text-gray-900">Экзамены и курсы подготовки</h1><p class="text-xs text-gray-500 mt-1">IELTS · SAT · CEnT-S · CSCA · HSK · TOPIK · TestAS · TMUA</p></div>
             <div class="flex items-center gap-2">
-              <button onclick="openCheckoutModal('B2B Размещение курса в каталоге (1 мес)', '$39 / ~19 500 ₸')" class="text-xs font-medium bg-brand-50 text-brand-700 border border-brand-200 px-3 py-1.5 rounded-md">+ Добавить свой курс (B2B)</button>
-              <div class="text-xs font-mono text-gray-500 bg-white border border-gray-200 px-3 py-1.5 rounded-md">Записей: <span id="myBookingsCount" class="font-semibold text-brand-600">0</span></div>
+              <button onclick="openCheckoutModal('B2B Размещение курса в каталоге (1 мес)', '$39 / ~19 500 ₸')" class="text-xs font-medium bg-brand-50 text-brand-700 border border-brand-200 px-3 py-1.5 rounded-md">+ Добавить свой курс</button>
+              <div class="text-xs font-mono bg-white border border-gray-200 px-3 py-1.5 rounded-md">Записей: <span id="myBookingsCount" class="font-semibold text-brand-600">0</span></div>
             </div>
           </div>
           <div class="bg-white subtle-border rounded-lg p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div><label class="block text-[11px] font-medium text-gray-500 mb-1">Страна</label><select id="examCountryFilter" onchange="renderExamsAndCourses()" class="w-full text-xs bg-gray-50 border border-gray-200 rounded-md px-2.5 py-2"><option value="ALL">Все страны</option><option value="База">🌍 База (IELTS / TOEFL / SAT)</option><option value="Китай">🇨🇳 Китай (CSCA / HSK)</option><option value="Италия">🇮🇹 Италия (CEnT-S / TOLC)</option><option value="Южная Корея">🇰🇷 Южная Корея (TOPIK)</option><option value="Германия">🇩🇪 Германия (TestAS)</option><option value="США">🇺🇸 США (SAT / ACT)</option><option value="Великобритания">🇬🇧 Великобритания (IELTS UKVI)</option></select></div>
+            <div><label class="block text-[11px] font-medium text-gray-500 mb-1">Страна</label><select id="examCountryFilter" onchange="renderExamsAndCourses()" class="w-full text-xs bg-gray-50 border border-gray-200 rounded-md px-2.5 py-2"><option value="ALL">Все страны</option><option value="База">🌍 База (IELTS / TOEFL / SAT)</option><option value="Китай">🇨🇳 Китай (CSCA / HSK)</option><option value="Италия">🇮🇹 Италия (CEnT-S / TOLC)</option><option value="Южная Корея">🇰🇷 Южная Корея (TOPIK)</option><option value="Германия">🇩🇪 Германия (TestAS)</option><option value="США">🇺🇸 США (SAT / ACT)</option><option value="Великобритания">🇬🇧 UK (IELTS UKVI)</option></select></div>
             <div><label class="block text-[11px] font-medium text-gray-500 mb-1">Тип</label><select id="examTypeFilter" onchange="renderExamsAndCourses()" class="w-full text-xs bg-gray-50 border border-gray-200 rounded-md px-2.5 py-2"><option value="ALL">Экзамены и курсы</option><option value="Экзамен">Сдача экзамена</option><option value="Курс">Курс подготовки</option></select></div>
             <div><label class="block text-[11px] font-medium text-gray-500 mb-1">Поиск</label><input id="examSearchInput" oninput="renderExamsAndCourses()" type="text" placeholder="IELTS, CEnT-S, CSCA..." class="w-full text-xs bg-gray-50 border border-gray-200 rounded-md px-2.5 py-2" /></div>
           </div>
           <div id="examsCatalogGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
           <div class="bg-white subtle-border rounded-lg p-5 space-y-3"><h2 class="text-sm font-semibold text-gray-900 border-b border-gray-100 pb-3">Мои записи</h2><div id="myExamBookingsList" class="space-y-2 text-xs"></div></div>
-        </section>
-
-        <!-- БАЗА ДОКУМЕНТОВ -->
-        <section id="tab-documents" class="tab-section hidden space-y-6 animate-fade">
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div><h1 class="text-xl font-semibold text-gray-900">Моя база документов (Document Vault)</h1><p class="text-xs text-gray-500 mt-1">Загружайте свои файлы под PIN-защиту</p></div>
-            <div class="flex items-center gap-2">
-              <button onclick="toggleVaultLock()" class="text-xs font-medium bg-white border border-gray-200 px-3 py-1.5 rounded-md">🔒 Блокировка PIN</button>
-              <div class="bg-white border border-gray-200 px-3 py-1.5 rounded-md text-xs">Загружено: <span id="docsVerifiedCounter" class="font-mono font-semibold text-brand-600">0 из 6</span></div>
-            </div>
-          </div>
-          <div id="vaultLockedScreen" class="hidden bg-white subtle-border rounded-lg p-8 text-center max-w-md mx-auto space-y-4">
-            <h2 class="text-base font-semibold text-gray-900">Хранилище заблокировано</h2>
-            <div class="flex gap-2 justify-center"><input id="vaultUnlockPinInput" type="password" maxlength="4" placeholder="PIN" class="w-28 text-center font-mono text-sm bg-gray-50 border border-gray-200 rounded-md px-3 py-2" /><button onclick="unlockVaultWithPin()" class="px-4 py-2 bg-brand-600 text-white text-xs font-medium rounded-md">Открыть</button></div>
-          </div>
-          <div id="vaultContentArea" class="space-y-6">
-            <form onsubmit="handleDocumentUpload(event)" class="bg-white subtle-border rounded-lg p-5 space-y-4">
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <div><label class="block text-[11px] font-medium text-gray-700 mb-1">Категория</label><select id="uploadDocSlot" class="w-full text-xs bg-gray-50 border border-gray-200 rounded-md px-3 py-2"><option value="passport">Загранпаспорт</option><option value="transcript">Аттестат / диплом</option><option value="ielts">Языковой сертификат</option><option value="exams_cert">Вступительный тест (SAT/CEnT-S/CSCA)</option><option value="cv">Мотивационное письмо / CV</option><option value="apostille">Апостиль / справки</option></select></div>
-                <div><label class="block text-[11px] font-medium text-gray-700 mb-1">Примечание</label><input id="uploadDocNote" type="text" placeholder="IELTS 6.5 или скан паспорта" class="w-full text-xs bg-gray-50 border border-gray-200 rounded-md px-3 py-2" /></div>
-                <div><label class="block text-[11px] font-medium text-gray-700 mb-1">Файл</label><input id="uploadDocFile" type="file" accept=".pdf,.jpg,.jpeg,.png,.docx" class="w-full text-xs bg-gray-50 border border-gray-200 rounded-md px-2.5 py-1.5" /></div>
-              </div>
-              <div class="flex justify-end"><button type="submit" class="px-4 py-2 bg-brand-600 text-white text-xs font-medium rounded-md">Сохранить в базу</button></div>
-            </form>
-            <div id="documentsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-          </div>
         </section>
 
         <!-- ПОДАЧА В ВУЗ -->
@@ -1205,40 +931,37 @@
     </form>
   </aside>
 
-  <!-- Модальное окно чтения статей -->
+  <!-- Модалка статей -->
   <div id="articleModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-xl w-full p-6 space-y-4 shadow-2xl animate-fade max-h-[85vh] overflow-y-auto">
       <div class="flex items-start justify-between gap-3 border-b border-gray-100 pb-3">
-        <div>
-          <span id="articleModalTag" class="font-mono text-[10px] font-semibold text-brand-700 bg-brand-50 px-2.5 py-0.5 rounded-full">Гайд</span>
-          <h3 id="articleModalTitle" class="text-lg font-bold text-gray-900 mt-2">Заголовок статьи</h3>
-        </div>
+        <div><span id="articleModalTag" class="font-mono text-[10px] font-semibold text-brand-700 bg-brand-50 px-2.5 py-0.5 rounded-full">Гайд</span><h3 id="articleModalTitle" class="text-lg font-bold text-gray-900 mt-2">Заголовок</h3></div>
         <button onclick="closeArticleModal()" class="text-gray-400 hover:text-gray-700 text-base">✕</button>
       </div>
       <div id="articleModalBody" class="text-xs sm:text-sm text-gray-700 leading-relaxed space-y-3"></div>
       <div class="pt-3 border-t border-gray-100 flex justify-between items-center">
-        <button onclick="closeArticleModal(); openAuthScreen('register');" class="px-4 py-2 bg-brand-600 text-white text-xs font-semibold rounded-lg">Записаться на экзамен в кабинете →</button>
+        <button onclick="closeArticleModal(); openAuthScreen('register');" class="px-4 py-2 bg-brand-600 text-white text-xs font-semibold rounded-lg">Записаться на экзамен →</button>
         <button onclick="closeArticleModal()" class="px-3 py-2 text-xs text-gray-500">Закрыть</button>
       </div>
     </div>
   </div>
 
-  <!-- Модальное окно оплаты -->
+  <!-- Модалка оплаты -->
   <div id="checkoutModal" class="hidden fixed inset-0 bg-black/45 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-xl max-w-md w-full p-6 space-y-4 shadow-xl animate-fade">
       <div class="flex items-center justify-between pb-3 border-b border-gray-100">
         <div><span class="font-mono text-[10px] text-brand-600 uppercase">Оформление в Usagi</span><h3 id="checkoutPlanTitle" class="text-base font-semibold text-gray-900">Usagi Pro</h3></div>
-        <button onclick="closeCheckoutModal()" class="text-gray-400 hover:text-gray-700">✕</button>
+        <button onclick="closeCheckoutModal()" class="text-gray-400">✕</button>
       </div>
       <div class="p-3.5 rounded-lg bg-brand-50/70 border border-brand-100 flex items-center justify-between"><span class="text-xs text-gray-700">Сумма:</span><span id="checkoutPlanPrice" class="font-mono text-base font-bold text-brand-700">$9 / ~4 500 ₸</span></div>
       <div class="space-y-2 pt-1">
         <a id="payExternalLinkBtn" href="#" target="_blank" rel="noopener" class="block w-full py-2.5 px-4 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-lg text-center">💳 Оплатить по ссылке (Kaspi / Карта)</a>
-        <a id="payTelegramLinkBtn" href="#" target="_blank" rel="noopener" class="block w-full py-2.5 px-4 bg-gray-900 hover:bg-gray-800 text-white text-xs font-semibold rounded-lg text-center">✈ Написать в Telegram для активации</a>
+        <a id="payTelegramLinkBtn" href="#" target="_blank" rel="noopener" class="block w-full py-2.5 px-4 bg-gray-900 hover:bg-gray-800 text-white text-xs font-semibold rounded-lg text-center">✈ Написать в Telegram</a>
       </div>
     </div>
   </div>
 
-  <!-- Модальное окно записи на экзамен -->
+  <!-- Модалка записи на экзамен -->
   <div id="bookingModal" class="hidden fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-xl max-w-md w-full p-5 space-y-4 shadow-xl animate-fade">
       <div class="flex items-center justify-between pb-3 border-b border-gray-100"><h3 id="bookingModalTitle" class="text-sm font-semibold text-gray-900">Запись</h3><button onclick="closeBookingModal()" class="text-gray-400">✕</button></div>
@@ -1250,36 +973,43 @@
     </div>
   </div>
 
-  <!-- Toast -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-brand-700 text-white text-xs font-medium px-4 py-2.5 rounded-lg shadow-lg flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-white"></span><span id="toastText">Готово</span></div>
 
   <script>
+    // =========================================================================
+    // ОФИЦИАЛЬНАЯ АВТОРИЗАЦИЯ GOOGLE & APPLE ЧЕРЕЗ SUPABASE AUTH
+    // Вставь свои данные из проекта supabase.com -> Settings -> API
+    // =========================================================================
+    const SUPABASE_CONFIG = {
+      url: '',     // Например: 'https://xyzcompany.supabase.co'
+      anonKey: ''  // Например: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...'
+    };
+
+    const supabaseClient = (SUPABASE_CONFIG.url && SUPABASE_CONFIG.anonKey && window.supabase)
+      ? window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey)
+      : null;
+
     const PAYMENT_CONFIG = {
-      paymentLinkUrl: 'https://pay.kaspi.kz/', // <-- Твоя ссылка оплаты
-      telegramUsername: 'your_telegram_username', // <-- Твой ник в Telegram без @
+      paymentLinkUrl: 'https://pay.kaspi.kz/',
+      telegramUsername: 'your_telegram_username',
       validPromoCodes: ['USAGIPRO', 'VIP2027']
     };
 
     const ARTICLES_DATA = [
       {
-        tag: '🇮🇹 Италия · Вступительные тесты',
-        title: 'CEnT-S, TOLC или SAT: что лучше сдать для поступления в Италию в 2027?',
-        body: `<p><strong>1. CEnT-S (CISIA English Test)</strong> — ключевой вступительный тест на английском языке для международных программ бакалавриата в государственных университетах Италии. Если вы поступаете на англоязычный трек (экономика, финансы, инженерия, науки), проверьте в call for applications конкретного вуза, принимают ли они CEnT-S в текущем окне.</p>
-               <p><strong>2. Профильные TOLC-I и TOLC-E</strong> — классические тесты консорциума CISIA. Важно заранее бронировать слоты, так как места на дистанционные и очные сессии разбирают за несколько недель.</p>
-               <p><strong>3. SAT Digital</strong> — универсальный вариант, который принимают многие топовые вузы Италии (например, Bocconi, Bologna, Sapienza на ряд программ) в качестве альтернативы местным тестам. Плюс SAT действует несколько лет и подходит для параллельной подачи в США и Азию.</p>`
+        tag: '🇮🇹 Италия · Тесты',
+        title: 'CEnT-S, TOLC или SAT: что выбрать для Италии в 2027?',
+        body: `<p><strong>1. CEnT-S (CISIA English Test)</strong> — единый вступительный тест на английском языке для программ бакалавриата в Италии.</p><p><strong>2. TOLC-I / TOLC-E</strong> — профильные тесты CISIA; важно бронировать слоты заранее.</p><p><strong>3. SAT Digital</strong> — принимается многими топовыми вузами Италии и подходит для параллельной подачи в США и Азию.</p>`
       },
       {
-        tag: '🌍 База · Языковые сертификаты',
-        title: 'IELTS Academic vs TOEFL vs Duolingo: какой сертификат откроет больше грантов?',
-        body: `<p><strong>IELTS Academic (балл 6.0–7.5)</strong> остаётся золотым стандартом: его принимают практически 100% университетов и стипендиальных комиссий в Великобритании, Италии, Германии, Китае, Корее и Канаде.</p>
-               <p><strong>TOEFL iBT</strong> особенно силён для вузов США и Кореи, но в Великобритании для визы чаще просят именно IELTS UKVI.</p>
-               <p><strong>Duolingo English Test (DET)</strong> — быстрый и бюджетный тест из дома, но его принимают не все государственные стипендии (например, для многих европейских программ всё же надёжнее сдать IELTS).</p>`
+        tag: '🌍 База · Язык',
+        title: 'IELTS vs TOEFL vs Duolingo: какой тест даёт больше грантов?',
+        body: `<p><strong>IELTS Academic (6.0–7.5)</strong> принимают практически 100% университетов и стипендий в Европе, Азии и UK.</p><p><strong>TOEFL iBT</strong> особенно популярен для США и Кореи, а <strong>Duolingo English Test</strong> подходит для быстрого онлайн-подтверждения в ряде вузов.</p>`
       },
       {
-        tag: '🇨🇳 Китай & 🇰🇷 Корея · Гранты',
-        title: 'CSCA и HSK для Китая, TOPIK для Кореи: как повысить шансы на полный грант',
-        body: `<p><strong>Китай (CSC и муниципальные гранты):</strong> для англоязычных программ достаточно IELTS/TOEFL, однако сдача стандартизированного экзамена <strong>CSCA</strong> становится обязательным фильтром для многих ведущих университетов КНР, а наличие сертификата <strong>HSK 4–5</strong> открывает доступ к большему числу квот.</p>
-               <p><strong>Южная Корея (GKS):</strong> при подаче на правительственный грант GKS наличие <strong>TOPIK 3 уровня и выше</strong> даёт дополнительные баллы при отборе и освобождает от обязательного языкового года перед основной программой.</p>`
+        tag: '🇨🇳 Китай & 🇰🇷 Корея',
+        title: 'CSCA, HSK и TOPIK: как повысить шансы на полный грант',
+        body: `<p><strong>Китай (CSC):</strong> для многих программ КНР нужен стандартизированный тест <strong>CSCA</strong>, а сертификат <strong>HSK 4–5</strong> расширяет выбор квот.</p><p><strong>Южная Корея (GKS):</strong> наличие <strong>TOPIK 3+</strong> даёт дополнительные баллы и освобождает от языкового года.</p>`
       }
     ];
 
@@ -1304,23 +1034,34 @@
       document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
     }
 
+    function updateLandingHeaderAuthState() {
+      const loggedIn = !!currentUser;
+      document.getElementById('landingGuestActions').classList.toggle('hidden', loggedIn);
+      document.getElementById('landingLoggedInActions').classList.toggle('hidden', !loggedIn);
+    }
+
     function openAuthScreen(mode) {
+      if (currentUser) { enterMainApp(); return; }
       document.getElementById('landingScreen').classList.add('hidden');
       document.getElementById('onboardingScreen').classList.add('hidden');
       document.getElementById('appShell').classList.add('hidden');
       document.getElementById('authScreen').classList.remove('hidden');
-      switchAuthMode(mode || 'register');
+      setAuthMode(mode || 'register');
       window.scrollTo(0, 0);
     }
 
     function backToLanding() {
       document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('onboardingScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('flex');
       document.getElementById('landingScreen').classList.remove('hidden');
+      updateLandingHeaderAuthState();
       window.scrollTo(0, 0);
     }
 
-    const USERS_DB_KEY = 'usagi_users_db_v1';
-    const CURRENT_USER_KEY = 'usagi_current_user_email_v1';
+    const USERS_DB_KEY = 'usagi_users_db_v2';
+    const CURRENT_USER_KEY = 'usagi_current_user_email_v2';
     let authMode = 'register';
     let currentUser = null;
     const FREE_AI_LIMIT = 5;
@@ -1339,12 +1080,12 @@
         aiUsedToday: 0,
         preferences: { countries: ['Китай', 'Южная Корея', 'Италия', 'Германия', 'США', 'Великобритания'], level: 'ALL', grant: 'ALL', examsNote: '' },
         docs: [
-          { id: 'passport', label: 'Загранпаспорт', fileName: null, fileSize: null, hash: null, note: 'Не загружено', uploadedAt: null },
-          { id: 'transcript', label: 'Аттестат / диплом и выписка оценок', fileName: null, fileSize: null, hash: null, note: 'Не загружено', uploadedAt: null },
-          { id: 'ielts', label: 'Языковой сертификат (IELTS / TOEFL / HSK / TOPIK)', fileName: null, fileSize: null, hash: null, note: 'Не загружено', uploadedAt: null },
-          { id: 'exams_cert', label: 'Вступительный тест (SAT / CEnT-S / CSCA / TestAS)', fileName: null, fileSize: null, hash: null, note: 'Не загружено', uploadedAt: null },
-          { id: 'cv', label: 'Мотивационное письмо / CV', fileName: null, fileSize: null, hash: null, note: 'Не загружено', uploadedAt: null },
-          { id: 'apostille', label: 'Апостиль / перевод / финансовые справки', fileName: null, fileSize: null, hash: null, note: 'Не загружено', uploadedAt: null }
+          { id: 'passport', label: 'Загранпаспорт', desc: 'Скан главной страницы действующего паспорта', fileName: null, fileSize: null, uploadedAt: null },
+          { id: 'transcript', label: 'Аттестат / выписка оценок', desc: 'Оценки за последние классы или семестры', fileName: null, fileSize: null, uploadedAt: null },
+          { id: 'ielts', label: 'Языковой сертификат', desc: 'IELTS / TOEFL / Duolingo / HSK / TOPIK', fileName: null, fileSize: null, uploadedAt: null },
+          { id: 'exams_cert', label: 'Вступительный экзамен', desc: 'SAT / CEnT-S / TOLC / CSCA / TestAS', fileName: null, fileSize: null, uploadedAt: null },
+          { id: 'cv', label: 'Мотивационное письмо / CV', desc: 'Резюме и Statement of Purpose', fileName: null, fileSize: null, uploadedAt: null },
+          { id: 'apostille', label: 'Апостиль / справки / рекомендации', desc: 'Переводы, финансовые документы и письма', fileName: null, fileSize: null, uploadedAt: null }
         ],
         applications: [],
         bookings: [],
@@ -1359,23 +1100,74 @@
       saveUsersDb(db);
     }
 
-    function switchAuthMode(mode) {
+    function setAuthMode(mode) {
       authMode = mode;
       const isReg = mode === 'register';
-      document.getElementById('authTabRegister').className = isReg ? 'py-1.5 rounded-md bg-white text-gray-900 shadow-2xs' : 'py-1.5 rounded-md text-gray-600';
-      document.getElementById('authTabLogin').className = !isReg ? 'py-1.5 rounded-md bg-white text-gray-900 shadow-2xs' : 'py-1.5 rounded-md text-gray-600';
+      document.getElementById('authHeadingTitle').textContent = isReg ? 'Создайте аккаунт Usagi' : 'Вход в Usagi';
       document.getElementById('authNameWrap').classList.toggle('hidden', !isReg);
-      document.getElementById('authSubmitBtn').textContent = isReg ? 'Создать новый аккаунт' : 'Войти в кабинет';
+      document.getElementById('authSubmitBtn').textContent = isReg ? 'Создать аккаунт' : 'Войти';
+      document.getElementById('authSwitchPrompt').textContent = isReg ? 'Уже есть аккаунт?' : 'Нет аккаунта?';
+      document.getElementById('authSwitchLink').textContent = isReg ? 'Войти' : 'Регистрация';
+    }
+    function toggleAuthMode() { setAuthMode(authMode === 'register' ? 'login' : 'register'); }
+
+    // Официальный вход через Google и Apple (через Supabase OAuth + фоллбэк)
+    async function officialOAuthLogin(provider) {
+      if (supabaseClient) {
+        const { error } = await supabaseClient.auth.signInWithOAuth({
+          provider,
+          options: { redirectTo: window.location.origin }
+        });
+        if (error) showToast('Ошибка OAuth: ' + error.message);
+        return;
+      }
+
+      // Если ключи Supabase ещё не вставлены — предупреждаем и создаём тестовый OAuth-профиль
+      const label = provider === 'google' ? 'Google' : 'Apple';
+      const email = provider === 'google' ? 'google.user@usagi.app' : 'apple.user@usagi.app';
+      const db = getUsersDb();
+      if (!db[email]) {
+        currentUser = createEmptyUserRecord({ name: `${label} User`, email, provider: label });
+        persistCurrentUser();
+      } else {
+        currentUser = db[email];
+      }
+      localStorage.setItem(CURRENT_USER_KEY, email);
+      showToast(`Вход через ${label} (добавьте ключи Supabase для реального OAuth)`);
+      currentUser.onboarded ? enterMainApp() : showOnboardingScreen();
     }
 
-    function handleEmailAuth(e) {
+    async function handleEmailAuth(e) {
       e.preventDefault();
       const name = document.getElementById('authNameInput').value.trim();
       const email = document.getElementById('authEmailInput').value.trim().toLowerCase();
       const password = document.getElementById('authPasswordInput').value;
+
+      if (supabaseClient) {
+        if (authMode === 'register') {
+          const { data, error } = await supabaseClient.auth.signUp({ email, password, options: { data: { full_name: name } } });
+          if (error) { showToast(error.message); return; }
+          if (data.user) {
+            currentUser = createEmptyUserRecord({ name, email, provider: 'Email' });
+            persistCurrentUser();
+            localStorage.setItem(CURRENT_USER_KEY, email);
+            showOnboardingScreen();
+          }
+        } else {
+          const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+          if (error) { showToast('Неверный email или пароль'); return; }
+          const db = getUsersDb();
+          currentUser = db[email] || createEmptyUserRecord({ name: data.user?.user_metadata?.full_name, email, provider: 'Email' });
+          persistCurrentUser();
+          localStorage.setItem(CURRENT_USER_KEY, email);
+          currentUser.onboarded ? enterMainApp() : showOnboardingScreen();
+        }
+        return;
+      }
+
       const db = getUsersDb();
       if (authMode === 'register') {
-        if (db[email]) { showToast('Аккаунт уже существует — переключитесь на «Вход»'); return; }
+        if (db[email]) { showToast('Аккаунт уже существует — нажмите «Войти»'); return; }
         currentUser = createEmptyUserRecord({ name, email, password, provider: 'Email' });
         persistCurrentUser();
         localStorage.setItem(CURRENT_USER_KEY, email);
@@ -1387,18 +1179,6 @@
         localStorage.setItem(CURRENT_USER_KEY, email);
         currentUser.onboarded ? enterMainApp() : showOnboardingScreen();
       }
-    }
-
-    function socialAuth(provider) {
-      const email = provider === 'Google' ? 'google.user@usagi.app' : 'apple.user@usagi.app';
-      const db = getUsersDb();
-      if (!db[email]) {
-        currentUser = createEmptyUserRecord({ name: provider === 'Google' ? 'Google User' : 'Apple User', email, provider });
-        persistCurrentUser();
-      } else { currentUser = db[email]; }
-      localStorage.setItem(CURRENT_USER_KEY, email);
-      showToast(`Вход через ${provider} выполнен`);
-      currentUser.onboarded ? enterMainApp() : showOnboardingScreen();
     }
 
     function showOnboardingScreen() {
@@ -1422,7 +1202,6 @@
       persistCurrentUser();
       enterMainApp();
     }
-
     function skipOnboarding() { currentUser.onboarded = true; persistCurrentUser(); enterMainApp(); }
 
     function enterMainApp() {
@@ -1435,14 +1214,11 @@
       document.getElementById('sidebarUserName').textContent = currentUser.name;
       document.getElementById('sidebarUserEmail').textContent = currentUser.email;
       document.getElementById('providerBadgeLabel').textContent = `Вход: ${currentUser.provider}`;
-      document.getElementById('welcomeUserHeading').textContent = `Добро пожаловать в Usagi, ${currentUser.name}`;
-      document.getElementById('userPreferencesSummary').textContent = `Выбранные страны: ${currentUser.preferences.countries.join(', ')}. Ваша база документов чиста.`;
+      document.getElementById('welcomeUserHeading').textContent = `Добро пожаловать, ${currentUser.name}`;
+      document.getElementById('userPreferencesSummary').textContent = `Выбранные страны: ${currentUser.preferences.countries.join(', ')}.`;
 
       document.getElementById('applyApplicantName').value = currentUser.name;
       document.getElementById('applyApplicantEmail').value = currentUser.email;
-      document.getElementById('filterCountry').value = 'PREF';
-      document.getElementById('filterLevel').value = currentUser.preferences.level || 'ALL';
-      document.getElementById('filterGrant').value = currentUser.preferences.grant || 'ALL';
 
       updatePlanUI();
       renderCatalog();
@@ -1454,12 +1230,11 @@
       syncRecipientFromSelect();
     }
 
-    function logoutUser() {
+    async function logoutUser() {
+      if (supabaseClient) await supabaseClient.auth.signOut();
       localStorage.removeItem(CURRENT_USER_KEY);
       currentUser = null;
-      document.getElementById('appShell').classList.add('hidden');
-      document.getElementById('appShell').classList.remove('flex');
-      document.getElementById('landingScreen').classList.remove('hidden');
+      backToLanding();
       showToast('Вы вышли из аккаунта');
     }
 
@@ -1496,126 +1271,128 @@
     function redeemPromoCode() {
       const code = document.getElementById('promoCodeInput').value.trim().toUpperCase();
       if (PAYMENT_CONFIG.validPromoCodes.includes(code)) {
-        currentUser.isPro = true;
-        persistCurrentUser();
-        document.getElementById('promoCodeInput').value = '';
-        updatePlanUI();
-        showToast('Тариф Usagi Pro активирован!');
+        currentUser.isPro = true; persistCurrentUser(); document.getElementById('promoCodeInput').value = ''; updatePlanUI(); showToast('Тариф Usagi Pro активирован!');
       } else { showToast('Неверный промокод'); }
     }
 
+    // Каталог грантов и пилюли-фильтры
     const catalogData = [
-      { uni: 'CSC Scholarship (Китайский правительственный грант)', country: 'Китай', flag: '🇨🇳', level: 'Все ступени', program: 'Type A / Type B · Ведущие вузы КНР', grantType: 'Полный грант', grantLabel: 'Обучение + жильё + стипендия', req: 'Документы об образовании · CSCA / HSK / IELTS', deadline: 'Фев – Апр 2027', email: 'admissions@csc.edu.cn' },
-      { uni: 'Beijing & Shanghai Government Scholarships', country: 'Китай', flag: '🇨🇳', level: 'Все ступени', program: 'Муниципальные стипендии Пекина и Шанхая', grantType: 'Полный грант', grantLabel: 'Полное или частичное покрытие обучения', req: 'Подача через вуз · CSCA / язык', deadline: 'Мар – Май 2027', email: 'iso@tsinghua.edu.cn' },
-      { uni: 'GKS (Global Korea Scholarship)', country: 'Южная Корея', flag: '🇰🇷', level: 'Все ступени', program: 'Государственная стипендия Правительства Кореи', grantType: 'Полный грант', grantLabel: 'Перелёт + язык + tuition + стипендия', req: 'Посольский/вузовский трек · TOPIK / IELTS', deadline: 'Фев – Мар 2027', email: 'niied@korea.kr' },
-      { uni: 'KAIST Admissions & International Scholarship', country: 'Южная Корея', flag: '🇰🇷', level: 'Бакалавриат', program: 'Computing / Engineering / Natural Sciences', grantType: 'Полный грант', grantLabel: '100% tuition + ежемесячная стипендия', req: 'IELTS / TOEFL · эссе · рекомендации', deadline: 'Янв 2027', email: 'admission@kaist.ac.kr' },
-      { uni: 'DSU Regional Scholarships (ER.GO / LazioDisco / др.)', country: 'Италия', flag: '🇮🇹', level: 'Все ступени', program: 'Региональные стипендии по доходу семьи', grantType: 'Полный грант', grantLabel: 'Льготы по взносу + стипендия/жильё', req: 'Справки о доходах семьи (ISEE) · зачисление', deadline: 'Лето – Осень 2027', email: 'internationaldesk@unibo.it' },
-      { uni: 'Università di Bologna / Sapienza / Siena / PoliMi', country: 'Италия', flag: '🇮🇹', level: 'Бакалавриат', program: 'Economics / Finance / Engineering (English)', grantType: 'Бесплатное обучение', grantLabel: 'Сниженный взнос + гранты DSU', req: 'CEnT-S / TOLC / SAT · IELTS 5.5–6.5', deadline: 'Дек 2026 – Апр 2027', email: 'admissions@unibocconi.it' },
-      { uni: 'DAAD Study Scholarships & EPOS', country: 'Германия', flag: '🇩🇪', level: 'Магистратура', program: 'Стипендии Германской службы академических обменов', grantType: 'Полный грант', grantLabel: 'Стипендия + страховка + перелёт', req: 'Бакалавр · IELTS / TestDaF · мотивация', deadline: 'По программе', email: 'info@daad.de' },
-      { uni: 'Государственные университеты Германии (TUM, RWTH и др.)', country: 'Германия', flag: '🇩🇪', level: 'Все ступени', program: 'Engineering / Computer Science / Economics', grantType: 'Бесплатное обучение', grantLabel: 'Обучение без платы за tuition', req: 'TestAS / uni-assist · TestDaF / IELTS', deadline: 'Май – Июл 2027', email: 'studium@tum.de' },
-      { uni: 'Fulbright & Need-Based Financial Aid (США)', country: 'США', flag: '🇺🇸', level: 'Все ступени', program: 'Стипендии и помощь по нужде семьи', grantType: 'Полный грант', grantLabel: 'Обучение + проживание', req: 'SAT / ACT · TOEFL / IELTS', deadline: 'Янв – Фев 2027', email: 'fulbright@iie.org' },
-      { uni: 'Chevening & Clarendon Fund (Великобритания)', country: 'Великобритания', flag: '🇬🇧', level: 'Магистратура', program: 'Магистерские стипендии UK', grantType: 'Полный грант', grantLabel: 'Обучение в UK + стипендия + перелёт', req: 'IELTS UKVI · лидерство', deadline: 'Ежегодный цикл', email: 'info@chevening.org' }
+      { uni: 'CSC Scholarship (Китайский правительственный грант)', country: 'Китай', flag: '🇨🇳', level: 'Все ступени', program: 'Type A / Type B · Ведущие вузы КНР', grantType: 'Полный грант', grantLabel: 'Обучение + жильё + стипендия', req: 'CSCA / HSK / IELTS', email: 'admissions@csc.edu.cn' },
+      { uni: 'GKS (Global Korea Scholarship)', country: 'Южная Корея', flag: '🇰🇷', level: 'Все ступени', program: 'Государственная стипендия Правительства Кореи', grantType: 'Полный грант', grantLabel: 'Перелёт + язык + обучение + стипендия', req: 'TOPIK / IELTS', email: 'niied@korea.kr' },
+      { uni: 'KAIST Admissions & International Scholarship', country: 'Южная Корея', flag: '🇰🇷', level: 'Бакалавриат', program: 'Computing / Engineering / Natural Sciences', grantType: 'Полный грант', grantLabel: '100% tuition + стипендия', req: 'IELTS / TOEFL', email: 'admission@kaist.ac.kr' },
+      { uni: 'DSU Regional Scholarships (Италия)', country: 'Италия', flag: '🇮🇹', level: 'Все ступени', program: 'Региональные стипендии по доходу семьи', grantType: 'Полный грант', grantLabel: 'Освобождение от взноса + стипендия', req: 'ISEE + зачисление', email: 'internationaldesk@unibo.it' },
+      { uni: 'Università di Bologna / Sapienza / Siena / PoliMi', country: 'Италия', flag: '🇮🇹', level: 'Бакалавриат', program: 'Economics / Finance / Engineering (English)', grantType: 'Бесплатное обучение', grantLabel: 'Сниженный взнос + гранты DSU', req: 'CEnT-S / TOLC / SAT · IELTS 5.5–6.5', email: 'admissions@unibocconi.it' },
+      { uni: 'DAAD Study Scholarships & EPOS', country: 'Германия', flag: '🇩🇪', level: 'Магистратура', program: 'Стипендии Германской службы академических обменов', grantType: 'Полный грант', grantLabel: 'Стипендия + страховка + перелёт', req: 'IELTS / TestDaF', email: 'info@daad.de' },
+      { uni: 'Государственные университеты Германии (TUM, RWTH)', country: 'Германия', flag: '🇩🇪', level: 'Все ступени', program: 'Engineering / Computer Science / Economics', grantType: 'Бесплатное обучение', grantLabel: 'Обучение без платы за tuition', req: 'TestAS · TestDaF / IELTS', email: 'studium@tum.de' },
+      { uni: 'Fulbright & Need-Based Financial Aid (США)', country: 'США', flag: '🇺🇸', level: 'Все ступени', program: 'Стипендии и помощь по нужде семьи', grantType: 'Полный грант', grantLabel: 'Обучение + проживание', req: 'SAT / ACT · TOEFL / IELTS', email: 'fulbright@iie.org' },
+      { uni: 'Chevening & Clarendon Fund (Великобритания)', country: 'Великобритания', flag: '🇬🇧', level: 'Магистратура', program: 'Магистерские стипендии UK', grantType: 'Полный грант', grantLabel: 'Обучение в UK + стипендия', req: 'IELTS UKVI · лидерство', email: 'info@chevening.org' }
     ];
 
+    let activeCountryPill = 'PREF';
+    function setCountryPill(val) {
+      activeCountryPill = val;
+      document.querySelectorAll('.cpill-btn').forEach(btn => {
+        btn.className = btn.dataset.cpill === val
+          ? 'cpill-btn px-3.5 py-1.5 rounded-full bg-brand-600 text-white font-medium'
+          : 'cpill-btn px-3.5 py-1.5 rounded-full bg-white border border-gray-200 text-gray-700 hover:border-brand-300';
+      });
+      renderCatalog();
+    }
+
     function renderCatalog() {
-      const country = document.getElementById('filterCountry').value;
-      const level = document.getElementById('filterLevel').value;
-      const grant = document.getElementById('filterGrant').value;
       const search = document.getElementById('filterSearch').value.toLowerCase();
       const prefCountries = currentUser?.preferences?.countries || [];
-
       const filtered = catalogData.filter(item => {
-        const matchCountry = country === 'ALL' ? true : country === 'PREF' ? prefCountries.includes(item.country) : item.country === country;
-        const matchLevel = level === 'ALL' || item.level === level || item.level === 'Все ступени';
-        const matchGrant = grant === 'ALL' || item.grantType === grant;
-        const matchSearch = item.uni.toLowerCase().includes(search) || item.program.toLowerCase().includes(search);
-        return matchCountry && matchLevel && matchGrant && matchSearch;
+        const matchCountry = activeCountryPill === 'ALL' ? true : activeCountryPill === 'PREF' ? prefCountries.includes(item.country) : item.country === activeCountryPill;
+        const matchSearch = item.uni.toLowerCase().includes(search) || item.program.toLowerCase().includes(search) || item.country.toLowerCase().includes(search);
+        return matchCountry && matchSearch;
       });
-
-      document.getElementById('filteredCount').textContent = filtered.length;
       document.getElementById('sidebarMatchedCount').textContent = filtered.length;
       document.getElementById('kpiMatchedPrograms').textContent = filtered.length;
       document.getElementById('catalogGrid').innerHTML = filtered.map(item => `
-        <div class="bg-white subtle-border rounded-lg p-5 card-hover flex flex-col justify-between space-y-4">
+        <div class="bg-white subtle-border rounded-xl p-5 card-hover flex flex-col justify-between space-y-4">
           <div>
-            <div class="flex items-center justify-between gap-2 mb-2"><span class="text-xs font-medium text-gray-600">${item.flag} ${escapeHtml(item.country)} · <span class="text-gray-400">${escapeHtml(item.level)}</span></span><span class="font-mono text-[10px] bg-brand-50 text-brand-700 border border-brand-200 px-2 py-0.5 rounded">${escapeHtml(item.grantType)}</span></div>
+            <div class="flex items-center justify-between gap-2 mb-2"><span class="text-xs font-medium text-gray-600">${item.flag} ${escapeHtml(item.country)}</span><span class="font-mono text-[10px] bg-brand-50 text-brand-700 border border-brand-200 px-2 py-0.5 rounded">${escapeHtml(item.grantType)}</span></div>
             <h3 class="text-sm font-semibold text-gray-900">${escapeHtml(item.uni)}</h3>
             <p class="text-xs text-brand-600 font-medium mt-0.5">${escapeHtml(item.program)}</p>
-            <div class="mt-3 pt-3 border-t border-gray-100 space-y-1.5 text-xs text-gray-600">
-              <div><span class="text-gray-400">Поддержка:</span> <strong class="text-gray-800">${escapeHtml(item.grantLabel)}</strong></div>
-              <div><span class="text-gray-400">Требования:</span> <span>${escapeHtml(item.req)}</span></div>
+            <div class="mt-3 pt-3 border-t border-gray-100 space-y-1 text-xs text-gray-600">
+              <div><span class="text-gray-400">Поддержка:</span> <strong>${escapeHtml(item.grantLabel)}</strong></div>
+              <div><span class="text-gray-400">Экзамены:</span> <span>${escapeHtml(item.req)}</span></div>
             </div>
           </div>
           <div class="pt-2 flex items-center gap-2">
-            <button onclick="openApplyForTarget('${item.uni.replace(/'/g, "\\'")}', '${item.country.replace(/'/g, "\\'")}')" class="flex-1 py-1.5 px-3 bg-brand-600 hover:bg-brand-700 text-white text-xs font-medium rounded-md">Подать заявку</button>
-            <button onclick="openAiMailPreset('${item.uni.replace(/'/g, "\\'")}', '${item.email}')" class="py-1.5 px-3 bg-white border border-brand-200 text-brand-700 text-xs font-medium rounded-md">Email</button>
+            <button onclick="openApplyForTarget('${item.uni.replace(/'/g, "\\'")}', '${item.country.replace(/'/g, "\\'")}')" class="flex-1 py-2 px-3 bg-brand-600 hover:bg-brand-700 text-white text-xs font-medium rounded-lg">Подать заявку</button>
+            <button onclick="openAiMailPreset('${item.uni.replace(/'/g, "\\'")}', '${item.email}')" class="py-2 px-3 bg-white border border-brand-200 text-brand-700 text-xs font-medium rounded-lg">Email</button>
           </div>
         </div>
       `).join('');
     }
 
-    const examsAndCoursesData = [
-      { country: 'База', flag: '🌍', type: 'Экзамен', title: 'IELTS Academic (Базовый международный)', desc: 'Главный сертификат английского языка для вузов и грантов по всему миру.', targetScore: '6.5 – 7.5' },
-      { country: 'База', flag: '🌍', type: 'Курс', title: 'Курс: IELTS Academic 7.5+ Intensive', desc: 'Разбор Writing Task 1/2, Speaking с фидбеком и пробные тесты.', targetScore: '6 недель · Онлайн' },
-      { country: 'Китай', flag: '🇨🇳', type: 'Экзамен', title: 'CSCA (China Scholastic Competency Assessment)', desc: 'Стандартизированный вступительный экзамен для абитуриентов вузов КНР.', targetScore: 'Порог по вузу' },
-      { country: 'Китай', flag: '🇨🇳', type: 'Экзамен', title: 'HSK 4–6 + HSKK (Китайский язык)', desc: 'Для программ на китайском языке и треков гранта CSC.', targetScore: 'HSK 4–5' },
-      { country: 'Италия', flag: '🇮🇹', type: 'Экзамен', title: 'CEnT-S (CISIA English Test)', desc: 'Единый вступительный тест на английском языке для программ бакалавриата в Италии.', targetScore: 'По конкурсу вуза' },
-      { country: 'Италия', flag: '🇮🇹', type: 'Экзамен', title: 'TOLC-I / TOLC-E / IMAT', desc: 'Профильные тесты CISIA и единый экзамен IMAT для медицины в Италии.', targetScore: 'По квоте вуза' },
-      { country: 'Южная Корея', flag: '🇰🇷', type: 'Экзамен', title: 'TOPIK I / TOPIK II (Уровни 3–6)', desc: 'Государственный экзамен по корейскому языку для гранта GKS и вузов Кореи.', targetScore: 'TOPIK 3 – 5' },
-      { country: 'Германия', flag: '🇩🇪', type: 'Экзамен', title: 'TestAS & TestDaF / Goethe C1', desc: 'TestAS для бакалавриата в Германии; TestDaF/Goethe для немецких программ.', targetScore: 'TestDaF 4x4 / C1' },
-      { country: 'США', flag: '🇺🇸', type: 'Экзамен', title: 'SAT Digital / ACT / GRE', desc: 'Академические тесты для поступления и стипендий в университетах США.', targetScore: 'SAT 1450+' },
-      { country: 'Великобритания', flag: '🇬🇧', type: 'Экзамен', title: 'IELTS UKVI · TMUA · ESAT · UCAT', desc: 'Визовый IELTS и профильные тесты университетов Великобритании.', targetScore: 'По специальности' }
-    ];
-
-    let pendingBookingTitle = '';
-    function renderExamsAndCourses() {
-      const country = document.getElementById('examCountryFilter').value;
-      const type = document.getElementById('examTypeFilter').value;
-      const q = document.getElementById('examSearchInput').value.toLowerCase();
-      const filtered = examsAndCoursesData.filter(item => {
-        const matchC = country === 'ALL' || item.country === country;
-        const matchT = type === 'ALL' || item.type === type;
-        const matchQ = item.title.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q);
-        return matchC && matchT && matchQ;
-      });
-      document.getElementById('examsCatalogGrid').innerHTML = filtered.map(item => `
-        <div class="bg-white subtle-border rounded-lg p-4 card-hover flex flex-col justify-between space-y-3">
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-2"><span class="text-xs font-medium text-gray-600">${item.flag} ${escapeHtml(item.country)}</span><span class="font-mono text-[10px] bg-brand-50 text-brand-700 border border-brand-200 px-2 py-0.5 rounded">${escapeHtml(item.type)}</span></div>
-            <h3 class="text-sm font-semibold text-gray-900">${escapeHtml(item.title)}</h3>
-            <p class="text-xs text-gray-500 mt-1">${escapeHtml(item.desc)}</p>
-          </div>
-          <div class="pt-3 border-t border-gray-100 flex items-center justify-between gap-2">
-            <span class="font-mono text-[11px] text-gray-700">${escapeHtml(item.targetScore)}</span>
-            <button onclick="openBookingModal('${item.title.replace(/'/g, "\\'")}')" class="px-3 py-1.5 bg-brand-600 text-white text-xs font-medium rounded-md">Записаться</button>
-          </div>
-        </div>
-      `).join('');
-      renderMyBookings();
-    }
-
-    function openBookingModal(title) { pendingBookingTitle = title; document.getElementById('bookingModalTitle').textContent = 'Запись: ' + title; document.getElementById('bookingModal').classList.remove('hidden'); }
-    function closeBookingModal() { document.getElementById('bookingModal').classList.add('hidden'); }
-    function confirmExamBooking() {
-      const format = document.getElementById('bookingFormatSelect').value;
-      const date = document.getElementById('bookingDateInput').value || '2027-01-20';
-      currentUser.bookings.unshift({ title: pendingBookingTitle, format, date, status: 'Записан' });
-      persistCurrentUser();
-      closeBookingModal();
-      renderMyBookings();
-      showToast('Запись добавлена');
-    }
-    function renderMyBookings() {
-      const list = currentUser?.bookings || [];
-      document.getElementById('myBookingsCount').textContent = list.length;
-      document.getElementById('examBookingsBadge').textContent = list.length;
-      document.getElementById('kpiExamBookings').textContent = list.length;
-      document.getElementById('myExamBookingsList').innerHTML = list.length
-        ? list.map(b => `<div class="p-3 rounded-lg bg-gray-50 border border-gray-200 flex items-center justify-between"><div><span class="font-semibold">${escapeHtml(b.title)}</span><div class="text-[11px] text-gray-500">${escapeHtml(b.format)} · ${escapeHtml(b.date)}</div></div><span class="font-mono text-[10px] bg-brand-50 text-brand-700 px-2 py-0.5 rounded">${escapeHtml(b.status)}</span></div>`).join('')
-        : '<div class="text-gray-400 py-2">Пока нет записей.</div>';
-    }
-
+    // Документы с широкой синей кнопкой Upload (как на 2-м скриншоте)
     let isVaultLocked = false;
+    let activeUploadSlotId = null;
+
+    function triggerSlotUpload(slotId) {
+      activeUploadSlotId = slotId;
+      document.getElementById('quickDocFileInput').click();
+    }
+
+    function handleQuickSlotUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file || !activeUploadSlotId) return;
+      const slot = currentUser.docs.find(d => d.id === activeUploadSlotId);
+      if (slot) {
+        slot.fileName = file.name;
+        slot.fileSize = Math.max(1, Math.round(file.size / 1024)) + ' КБ';
+        slot.uploadedAt = new Date().toLocaleDateString('ru-RU');
+      }
+      persistCurrentUser();
+      e.target.value = '';
+      renderDocumentsVault();
+      renderApplyDocChecklist();
+      showToast('Файл загружен: ' + file.name);
+    }
+
+    function removeUploadedDoc(slotId) {
+      const slot = currentUser.docs.find(d => d.id === slotId);
+      if (slot) {
+        slot.fileName = null; slot.fileSize = null; slot.uploadedAt = null;
+        persistCurrentUser(); renderDocumentsVault(); renderApplyDocChecklist();
+      }
+    }
+
+    function renderDocumentsVault() {
+      const docs = currentUser?.docs || [];
+      const loaded = docs.filter(d => !!d.fileName).length;
+      const pct = Math.round((loaded / docs.length) * 100);
+      document.getElementById('docsVerifiedCounter').textContent = `${loaded} из ${docs.length}`;
+      document.getElementById('docBadgeCount').textContent = `${loaded}/${docs.length}`;
+      document.getElementById('navPctBadge').textContent = pct + '%';
+      document.getElementById('kpiReadiness').textContent = pct + '%';
+      document.getElementById('kpiDocsFraction').textContent = `${loaded} из ${docs.length}`;
+      document.getElementById('kpiReadinessBar').style.width = pct + '%';
+
+      document.getElementById('documentsList').innerHTML = docs.map(doc => `
+        <div class="bg-white subtle-border rounded-xl p-5 flex flex-col justify-between space-y-4 card-hover">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-semibold text-gray-900">${escapeHtml(doc.label)}</h3>
+              <p class="text-xs text-gray-500 mt-0.5">${escapeHtml(doc.desc || '')}</p>
+            </div>
+            <span class="text-gray-400 text-sm">📄</span>
+          </div>
+          ${doc.fileName
+            ? `<div class="p-2.5 rounded-lg bg-brand-50/70 border border-brand-200 flex items-center justify-between text-xs">
+                 <span class="font-mono text-brand-800 truncate">${escapeHtml(doc.fileName)} (${escapeHtml(doc.fileSize)})</span>
+                 <button onclick="removeUploadedDoc('${doc.id}')" class="text-red-600 font-medium hover:underline ml-2 shrink-0">Удалить</button>
+               </div>`
+            : `<button onclick="triggerSlotUpload('${doc.id}')" class="w-full py-2.5 px-4 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-lg transition-colors flex items-center justify-center gap-1.5 shadow-2xs">
+                 <span>↑</span> Загрузить файл
+               </button>`}
+        </div>
+      `).join('');
+    }
+
     function setVaultPin() {
       const val = document.getElementById('newVaultPinInput').value.trim();
       if (!/^\d{4}$/.test(val)) { showToast('PIN-код — 4 цифры'); return; }
@@ -1635,58 +1412,63 @@
       } else { showToast('Неверный PIN'); }
     }
 
-    async function handleDocumentUpload(e) {
-      e.preventDefault();
-      const slotId = document.getElementById('uploadDocSlot').value;
-      const note = document.getElementById('uploadDocNote').value.trim();
-      const file = document.getElementById('uploadDocFile').files?.[0];
-      if (!file) { showToast('Выберите файл'); return; }
-      const slot = currentUser.docs.find(d => d.id === slotId);
-      if (slot) {
-        slot.fileName = file.name;
-        slot.fileSize = Math.max(1, Math.round(file.size / 1024)) + ' КБ';
-        slot.hash = 'sha256:' + Math.random().toString(16).slice(2, 10) + '...verified';
-        slot.note = note || 'Загружено в Usagi Vault';
-        slot.uploadedAt = new Date().toLocaleDateString('ru-RU');
-      }
-      persistCurrentUser();
-      document.getElementById('uploadDocFile').value = '';
-      renderDocumentsVault();
-      renderApplyDocChecklist();
-      showToast('Документ добавлен');
-    }
+    // Экзамены и курсы
+    const examsAndCoursesData = [
+      { country: 'База', flag: '🌍', type: 'Экзамен', title: 'IELTS Academic (Базовый международный)', desc: 'Главный сертификат английского языка для вузов и грантов.', targetScore: '6.5 – 7.5' },
+      { country: 'База', flag: '🌍', type: 'Курс', title: 'Курс: IELTS Academic 7.5+ Intensive', desc: 'Разбор Writing, Speaking и пробные тесты.', targetScore: '6 недель · Онлайн' },
+      { country: 'Китай', flag: '🇨🇳', type: 'Экзамен', title: 'CSCA (China Scholastic Competency Assessment)', desc: 'Стандартизированный вступительный экзамен для вузов КНР.', targetScore: 'Порог по вузу' },
+      { country: 'Китай', flag: '🇨🇳', type: 'Экзамен', title: 'HSK 4–6 + HSKK (Китайский язык)', desc: 'Для программ на китайском языке и гранта CSC.', targetScore: 'HSK 4–5' },
+      { country: 'Италия', flag: '🇮🇹', type: 'Экзамен', title: 'CEnT-S (CISIA English Test)', desc: 'Единый вступительный тест на английском языке для Италии.', targetScore: 'По конкурсу вуза' },
+      { country: 'Италия', flag: '🇮🇹', type: 'Экзамен', title: 'TOLC-I / TOLC-E / IMAT', desc: 'Профильные тесты CISIA и экзамен IMAT для медицины.', targetScore: 'По квоте вуза' },
+      { country: 'Южная Корея', flag: '🇰🇷', type: 'Экзамен', title: 'TOPIK I / TOPIK II (Уровни 3–6)', desc: 'Государственный экзамен по корейскому языку для GKS.', targetScore: 'TOPIK 3 – 5' },
+      { country: 'Германия', flag: '🇩🇪', type: 'Экзамен', title: 'TestAS & TestDaF / Goethe C1', desc: 'TestAS для бакалавриата в Германии и немецкий язык.', targetScore: 'TestDaF 4x4 / C1' },
+      { country: 'США', flag: '🇺🇸', type: 'Экзамен', title: 'SAT Digital / ACT / GRE', desc: 'Академические тесты для поступления и стипендий США.', targetScore: 'SAT 1450+' },
+      { country: 'Великобритания', flag: '🇬🇧', type: 'Экзамен', title: 'IELTS UKVI · TMUA · ESAT · UCAT', desc: 'Визовый IELTS и профильные тесты вузов UK.', targetScore: 'По специальности' }
+    ];
 
-    function removeUploadedDoc(slotId) {
-      const slot = currentUser.docs.find(d => d.id === slotId);
-      if (slot) {
-        slot.fileName = null; slot.fileSize = null; slot.hash = null; slot.note = 'Не загружено'; slot.uploadedAt = null;
-        persistCurrentUser(); renderDocumentsVault(); renderApplyDocChecklist();
-      }
-    }
-
-    function renderDocumentsVault() {
-      const docs = currentUser?.docs || [];
-      const loaded = docs.filter(d => !!d.fileName).length;
-      const pct = Math.round((loaded / docs.length) * 100);
-      document.getElementById('docsVerifiedCounter').textContent = `${loaded} из ${docs.length}`;
-      document.getElementById('docBadgeCount').textContent = `${loaded}/${docs.length}`;
-      document.getElementById('navPctBadge').textContent = pct + '%';
-      document.getElementById('kpiReadiness').textContent = pct + '%';
-      document.getElementById('kpiDocsFraction').textContent = `${loaded} из ${docs.length}`;
-      document.getElementById('kpiReadinessBar').style.width = pct + '%';
-      document.getElementById('documentsList').innerHTML = docs.map(doc => `
-        <div class="bg-white subtle-border rounded-lg p-4 flex flex-col justify-between space-y-3 card-hover">
+    let pendingBookingTitle = '';
+    function renderExamsAndCourses() {
+      const country = document.getElementById('examCountryFilter').value;
+      const type = document.getElementById('examTypeFilter').value;
+      const q = document.getElementById('examSearchInput').value.toLowerCase();
+      const filtered = examsAndCoursesData.filter(item => {
+        const matchC = country === 'ALL' || item.country === country;
+        const matchT = type === 'ALL' || item.type === type;
+        const matchQ = item.title.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q);
+        return matchC && matchT && matchQ;
+      });
+      document.getElementById('examsCatalogGrid').innerHTML = filtered.map(item => `
+        <div class="bg-white subtle-border rounded-xl p-4 card-hover flex flex-col justify-between space-y-3">
           <div>
-            <div class="flex items-start justify-between gap-2"><h3 class="text-xs sm:text-sm font-semibold text-gray-900">${escapeHtml(doc.label)}</h3><span class="font-mono text-[10px] ${doc.fileName ? 'bg-brand-50 text-brand-700' : 'bg-gray-100 text-gray-600'} px-2 py-0.5 rounded">${doc.fileName ? 'Загружено' : 'Пусто'}</span></div>
-            <p class="text-xs text-gray-500 mt-1">${escapeHtml(doc.note)}</p>
-            ${doc.fileName ? `<div class="mt-2 p-2 rounded bg-gray-50 border border-gray-200 text-[11px] font-mono">${escapeHtml(doc.fileName)} · ${escapeHtml(doc.fileSize)}</div>` : ''}
+            <div class="flex items-center justify-between gap-2 mb-2"><span class="text-xs font-medium text-gray-600">${item.flag} ${escapeHtml(item.country)}</span><span class="font-mono text-[10px] bg-brand-50 text-brand-700 border border-brand-200 px-2 py-0.5 rounded">${escapeHtml(item.type)}</span></div>
+            <h3 class="text-sm font-semibold text-gray-900">${escapeHtml(item.title)}</h3>
+            <p class="text-xs text-gray-500 mt-1">${escapeHtml(item.desc)}</p>
           </div>
-          <div class="flex justify-between items-center text-xs">
-            <span class="text-[10px] text-gray-400">${doc.uploadedAt || 'Ожидает'}</span>
-            ${doc.fileName ? `<button onclick="removeUploadedDoc('${doc.id}')" class="text-red-600 hover:underline">Удалить</button>` : `<button onclick="document.getElementById('uploadDocSlot').value='${doc.id}'; document.getElementById('uploadDocFile').focus();" class="text-brand-600 font-medium hover:underline">Загрузить →</button>`}
+          <div class="pt-3 border-t border-gray-100 flex items-center justify-between gap-2">
+            <span class="font-mono text-[11px] text-gray-700">${escapeHtml(item.targetScore)}</span>
+            <button onclick="openBookingModal('${item.title.replace(/'/g, "\\'")}')" class="px-3 py-1.5 bg-brand-600 text-white text-xs font-medium rounded-lg">Записаться</button>
           </div>
         </div>
       `).join('');
+      renderMyBookings();
+    }
+
+    function openBookingModal(title) { pendingBookingTitle = title; document.getElementById('bookingModalTitle').textContent = 'Запись: ' + title; document.getElementById('bookingModal').classList.remove('hidden'); }
+    function closeBookingModal() { document.getElementById('bookingModal').classList.add('hidden'); }
+    function confirmExamBooking() {
+      const format = document.getElementById('bookingFormatSelect').value;
+      const date = document.getElementById('bookingDateInput').value || '2027-01-20';
+      currentUser.bookings.unshift({ title: pendingBookingTitle, format, date, status: 'Записан' });
+      persistCurrentUser(); closeBookingModal(); renderMyBookings(); showToast('Запись добавлена');
+    }
+    function renderMyBookings() {
+      const list = currentUser?.bookings || [];
+      document.getElementById('myBookingsCount').textContent = list.length;
+      document.getElementById('examBookingsBadge').textContent = list.length;
+      document.getElementById('kpiExamBookings').textContent = list.length;
+      document.getElementById('myExamBookingsList').innerHTML = list.length
+        ? list.map(b => `<div class="p-3 rounded-lg bg-gray-50 border border-gray-200 flex items-center justify-between"><div><span class="font-semibold">${escapeHtml(b.title)}</span><div class="text-[11px] text-gray-500">${escapeHtml(b.format)} · ${escapeHtml(b.date)}</div></div><span class="font-mono text-[10px] bg-brand-50 text-brand-700 px-2 py-0.5 rounded">${escapeHtml(b.status)}</span></div>`).join('')
+        : '<div class="text-gray-400 py-2">Пока нет записей.</div>';
     }
 
     function populateApplyTargets() {
@@ -1748,11 +1530,11 @@
       }
       if (!currentUser.isPro) { currentUser.aiUsedToday = (currentUser.aiUsedToday || 0) + 1; persistCurrentUser(); updatePlanUI(); }
       box.innerHTML += `<div class="bg-brand-600 text-white rounded-lg p-3 ml-6">${escapeHtml(val)}</div>`;
-      box.innerHTML += `<div class="bg-gray-100 text-gray-800 rounded-lg p-3 mr-4">Usagi советует: проверь требования по стране в каталоге — для Италии актуален CEnT-S или SAT, для Китая CSCA и HSK, для Кореи TOPIK, а IELTS является универсальной базой!</div>`;
+      box.innerHTML += `<div class="bg-gray-100 text-gray-800 rounded-lg p-3 mr-4">Usagi советует: проверь требования по стране — для Италии актуален CEnT-S или SAT, для Китая CSCA и HSK, для Кореи TOPIK, а IELTS является универсальной базой!</div>`;
       box.scrollTop = box.scrollHeight;
     }
 
-    const tabTitles = { overview: 'Обзор кабинета', universities: 'Гранты и Вузы', exams: 'Экзамены и Курсы', documents: 'База документов', apply: 'Подача в вуз', aimail: 'ИИ-Почта', pricing: 'Тарифы и услуги', security: 'Безопасность' };
+    const tabTitles = { overview: 'Обзор кабинета', universities: 'Гранты и Вузы', exams: 'Экзамены и Курсы', documents: 'Документы', apply: 'Подача в вуз', aimail: 'ИИ-Почта', pricing: 'Тарифы и Pro', security: 'Безопасность' };
     function switchTab(tabId) {
       document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
       document.getElementById('tab-' + tabId).classList.remove('hidden');
@@ -1771,21 +1553,43 @@
     let toastTimer;
     function showToast(msg) { const t = document.getElementById('toast'); document.getElementById('toastText').textContent = msg; t.classList.remove('hidden'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('hidden'), 3000); }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      // Плавное скрытие загрузочного экрана
+    window.addEventListener('DOMContentLoaded', async () => {
       setTimeout(() => {
         const loader = document.getElementById('pageLoader');
-        if (loader) {
-          loader.style.opacity = '0';
-          setTimeout(() => loader.classList.add('hidden'), 300);
-        }
-      }, 850);
+        if (loader) { loader.style.opacity = '0'; setTimeout(() => loader.classList.add('hidden'), 300); }
+      }, 750);
 
       initScrollReveal();
+
+      // Проверка реальной OAuth-сессии Supabase (если подключена)
+      if (supabaseClient) {
+        const { data } = await supabaseClient.auth.getSession();
+        const oauthUser = data?.session?.user;
+        if (oauthUser?.email) {
+          const email = oauthUser.email.toLowerCase();
+          const db = getUsersDb();
+          if (!db[email]) {
+            currentUser = createEmptyUserRecord({
+              name: oauthUser.user_metadata?.full_name || email.split('@')[0],
+              email,
+              provider: oauthUser.app_metadata?.provider || 'OAuth'
+            });
+            persistCurrentUser();
+          } else {
+            currentUser = db[email];
+          }
+          localStorage.setItem(CURRENT_USER_KEY, email);
+          updateLandingHeaderAuthState();
+          currentUser.onboarded ? enterMainApp() : showOnboardingScreen();
+          return;
+        }
+      }
+
       const savedEmail = localStorage.getItem(CURRENT_USER_KEY);
       const db = getUsersDb();
       if (savedEmail && db[savedEmail]) {
         currentUser = db[savedEmail];
+        updateLandingHeaderAuthState();
         currentUser.onboarded ? enterMainApp() : showOnboardingScreen();
       }
     });
