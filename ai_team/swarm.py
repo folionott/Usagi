@@ -1,28 +1,23 @@
 import os
 import json
+import time
 from datetime import datetime
 from google import genai
 from google.genai import types
 
 client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
 
-def get_working_model():
-    """Автоматически находит актуальную Flash-модель, доступную для данного API-ключа."""
+def get_working_models():
+    """Находит список актуальных Flash-моделей, доступных для данного API-ключа."""
     available = []
     for m in client.models.list():
         name = m.name.replace("models/", "")
         if "gemini" in name and "flash" in name and "tts" not in name and "image" not in name:
             available.append(name)
-    # Сортируем по убыванию версии (чтобы выбрать самую свежую, например 3.5 / 3.0 / 2.5)
     available.sort(reverse=True)
-    for preferred in ["lite", "flash"]:
-        for name in available:
-            if preferred in name:
-                print(f"Выбрана модель: {name}")
-                return name
-    return available[0] if available else "gemini-3.5-flash-lite"
+    return available if available else ["gemini-3.5-flash-lite"]
 
-MODEL_ID = get_working_model()
+MODELS_POOL = get_working_models()
 
 REGISTRY_FILE = "ai_team/agents_registry.json"
 MEMORY_FILE = "ai_team/shared_memory.json"
@@ -56,6 +51,22 @@ DEFAULT_AGENTS = {
         "status": "active"
     }
 }
+
+def call_gemini_with_retry(contents, config):
+    """Отправляет запрос с автоповтором и переключением моделей при ошибке 503."""
+    for attempt in range(5):
+        model_name = MODELS_POOL[attempt % len(MODELS_POOL)]
+        try:
+            print(f"Попытка {attempt + 1} через модель: {model_name}")
+            return client.models.generate_content(
+                model=model_name,
+                contents=contents,
+                config=config
+            )
+        except Exception as e:
+            print(f"Временный сбой ({e}). Жду 15 сек и пробую снова...")
+            time.sleep(15)
+    raise RuntimeError("Серверы Gemini перегружены после 5 попыток.")
 
 def load_json(path, default):
     if not os.path.exists(path):
@@ -110,8 +121,7 @@ def run_meta_director():
     3. Поставь приоритетную задачу всей команде на текущую итерацию.
     """
 
-    response = client.models.generate_content(
-        model=MODEL_ID,
+    response = call_gemini_with_retry(
         contents=prompt,
         config=types.GenerateContentConfig(
             tools=[spawn_new_agent],
@@ -143,8 +153,7 @@ def run_all_agents():
         обновление по грантам или конкретную правку/код для сайта Usagi). Без воды и вопросов.
         """
 
-        res = client.models.generate_content(
-            model=MODEL_ID,
+        res = call_gemini_with_retry(
             contents=prompt,
             config=types.GenerateContentConfig(
                 system_instruction=info["system_prompt"],
@@ -168,3 +177,4 @@ def run_all_agents():
 if __name__ == "__main__":
     run_meta_director()
     run_all_agents()
+    
