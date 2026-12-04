@@ -5,7 +5,24 @@ from google import genai
 from google.genai import types
 
 client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
-MODEL_ID = "gemini-2.5-flash-lite"
+
+def get_working_model():
+    """Автоматически находит актуальную Flash-модель, доступную для данного API-ключа."""
+    available = []
+    for m in client.models.list():
+        name = m.name.replace("models/", "")
+        if "gemini" in name and "flash" in name and "tts" not in name and "image" not in name:
+            available.append(name)
+    # Сортируем по убыванию версии (чтобы выбрать самую свежую, например 3.5 / 3.0 / 2.5)
+    available.sort(reverse=True)
+    for preferred in ["lite", "flash"]:
+        for name in available:
+            if preferred in name:
+                print(f"Выбрана модель: {name}")
+                return name
+    return available[0] if available else "gemini-3.5-flash-lite"
+
+MODEL_ID = get_working_model()
 
 REGISTRY_FILE = "ai_team/agents_registry.json"
 MEMORY_FILE = "ai_team/shared_memory.json"
@@ -61,7 +78,6 @@ def log_memory(author: str, entry: str):
     })
     save_json(MEMORY_FILE, memory[-50:])
 
-# Инструмент Мета-директора для создания новых агентов
 def spawn_new_agent(agent_id: str, role: str, system_prompt: str) -> str:
     """Создаёт нового ИИ-агента и добавляет его в команду проекта Usagi."""
     registry = load_json(REGISTRY_FILE, DEFAULT_AGENTS)
