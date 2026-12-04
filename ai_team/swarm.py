@@ -5,7 +5,7 @@ from google import genai
 from google.genai import types
 
 client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
-MODEL_ID = "gemini-2.5-flash"  # Бесплатная и быстрая модель для 24/7 работы
+MODEL_ID = "gemini-2.5-flash-lite"
 
 REGISTRY_FILE = "ai_team/agents_registry.json"
 MEMORY_FILE = "ai_team/shared_memory.json"
