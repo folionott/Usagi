@@ -46,45 +46,186 @@
     .card-hover { transition: border-color 0.15s ease, box-shadow 0.15s ease; }
     .card-hover:hover { border-color: #C7D2FE; box-shadow: 0 2px 6px rgba(79, 70, 229, 0.06); }
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
+      from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .animate-fade { animation: fadeIn 0.2s ease-out forwards; }
+    .animate-fade { animation: fadeIn 0.22s ease-out forwards; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col lg:flex-row overflow-x-hidden selection:bg-brand-100 selection:text-brand-700">
+<body class="min-h-screen overflow-x-hidden selection:bg-brand-100 selection:text-brand-700">
 
-  <!-- Мобильный верхний бар -->
-  <header class="lg:hidden bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between sticky top-0 z-30">
-    <div class="flex items-center gap-2.5">
-      <div class="w-8 h-8 rounded-lg bg-brand-600 flex items-center justify-center text-white shadow-xs">
-        <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-          <ellipse cx="29" cy="14" rx="4.2" ry="11" transform="rotate(-14 29 14)" fill="currentColor"/>
-          <ellipse cx="38" cy="15" rx="4" ry="10.5" transform="rotate(18 38 15)" fill="currentColor"/>
-          <polygon points="15,27 31,21 47,27 31,33" fill="currentColor"/>
-          <path d="M22 29.5v5c0 2 4 3.5 9 3.5s9-1.5 9-3.5v-5" fill="currentColor"/>
-          <path d="M45 27.5v8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-          <circle cx="45" cy="36.5" r="1.8" fill="currentColor"/>
-          <path d="M21 38c-5 0-9 3.8-9 8.5 0 4.5 3.6 8 8.2 8.2-.2-2.8 1.8-5.2 4.6-5.2 2.7 0 4.8 2.2 4.8 5 0 .4 0 .8-.1 1.2h12.3c5.8 0 10.2-4.2 10.2-9.6 0-5.1-4.1-8.8-9.5-8.8-3.6 0-6.4 1.3-8.7 2.8-2.4-1.3-5.8-2.1-12.8-2.1Z" fill="currentColor"/>
-          <circle cx="18.5" cy="44.5" r="2" fill="#4F46E5"/>
-          <circle cx="53.5" cy="47.5" r="3.5" fill="currentColor"/>
-          <circle cx="24.5" cy="54.2" r="3.4" fill="currentColor"/>
-        </svg>
+  <!-- ======================================================================= -->
+  <!-- ЭКРАН 1: АВТОРИЗАЦИЯ И РЕГИСТРАЦИЯ (ВХОД / GOOGLE / APPLE / EMAIL)      -->
+  <!-- ======================================================================= -->
+  <div id="authScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-b from-brand-50/60 via-white to-gray-50">
+    <div class="w-full max-w-md bg-white border border-gray-200 rounded-2xl shadow-xl p-6 sm:p-8 space-y-6 animate-fade">
+      <!-- Логотип -->
+      <div class="flex flex-col items-center text-center space-y-2">
+        <div class="w-12 h-12 rounded-xl bg-brand-600 flex items-center justify-center text-white shadow-md">
+          <svg class="w-8 h-8" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <ellipse cx="29" cy="14" rx="4.2" ry="11" transform="rotate(-14 29 14)" fill="currentColor"/>
+            <ellipse cx="38" cy="15" rx="4" ry="10.5" transform="rotate(18 38 15)" fill="currentColor"/>
+            <polygon points="15,27 31,21 47,27 31,33" fill="currentColor"/>
+            <path d="M22 29.5v5c0 2 4 3.5 9 3.5s9-1.5 9-3.5v-5" fill="currentColor"/>
+            <path d="M45 27.5v8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="45" cy="36.5" r="1.8" fill="currentColor"/>
+            <path d="M21 38c-5 0-9 3.8-9 8.5 0 4.5 3.6 8 8.2 8.2-.2-2.8 1.8-5.2 4.6-5.2 2.7 0 4.8 2.2 4.8 5 0 .4 0 .8-.1 1.2h12.3c5.8 0 10.2-4.2 10.2-9.6 0-5.1-4.1-8.8-9.5-8.8-3.6 0-6.4 1.3-8.7 2.8-2.4-1.3-5.8-2.1-12.8-2.1Z" fill="currentColor"/>
+            <circle cx="18.5" cy="44.5" r="2" fill="#4F46E5"/>
+            <circle cx="53.5" cy="47.5" r="3.5" fill="currentColor"/>
+            <circle cx="24.5" cy="54.2" r="3.4" fill="currentColor"/>
+          </svg>
+        </div>
+        <h1 class="text-xl font-bold tracking-tight text-gray-900">Добро пожаловать в UniPilot</h1>
+        <p class="text-xs text-gray-500">Персональный кабинет для поступления в зарубежные вузы и на гранты</p>
       </div>
-      <span class="font-semibold tracking-tight text-gray-900">UniPilot</span>
-    </div>
-    <div class="flex items-center gap-2">
-      <button onclick="switchTab('pricing')" class="text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-1.5 rounded-md">Pro</button>
-      <button onclick="toggleCopilot()" class="text-xs font-medium bg-brand-50 text-brand-700 border border-brand-200 px-2.5 py-1.5 rounded-md">AI</button>
-      <button onclick="toggleMobileMenu()" class="p-2 rounded-md border border-gray-200 text-gray-600">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
-      </button>
-    </div>
-  </header>
 
-  <!-- Левый сайдбар -->
-  <aside id="sidebar" class="hidden lg:flex flex-col w-64 bg-white border-r border-gray-200 shrink-0 lg:h-screen lg:sticky lg:top-0 z-20">
-    <div class="p-4 border-b border-gray-200 flex items-center justify-between">
+      <!-- Переключатель Вход / Регистрация -->
+      <div class="grid grid-cols-2 p-1 bg-gray-100 rounded-lg text-xs font-medium">
+        <button type="button" id="authTabRegister" onclick="switchAuthMode('register')" class="py-1.5 rounded-md bg-white text-gray-900 shadow-2xs transition-all">
+          Регистрация
+        </button>
+        <button type="button" id="authTabLogin" onclick="switchAuthMode('login')" class="py-1.5 rounded-md text-gray-600 hover:text-gray-900 transition-all">
+          Вход в аккаунт
+        </button>
+      </div>
+
+      <!-- Кнопки быстрого входа: Google / Apple -->
+      <div class="space-y-2.5">
+        <button type="button" onclick="socialAuth('Google')" class="w-full py-2.5 px-4 bg-white hover:bg-gray-50 text-gray-800 border border-gray-300 rounded-lg text-xs font-semibold flex items-center justify-center gap-2.5 transition-colors">
+          <svg class="w-4 h-4" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+          </svg>
+          Продолжить через Google
+        </button>
+
+        <button type="button" onclick="socialAuth('Apple')" class="w-full py-2.5 px-4 bg-gray-900 hover:bg-black text-white rounded-lg text-xs font-semibold flex items-center justify-center gap-2.5 transition-colors">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+            <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/>
+          </svg>
+          Продолжить через Apple ID
+        </button>
+      </div>
+
+      <div class="relative flex items-center py-1">
+        <div class="flex-grow border-t border-gray-200"></div>
+        <span class="flex-shrink mx-3 text-[11px] text-gray-400">или по электронной почте</span>
+        <div class="flex-grow border-t border-gray-200"></div>
+      </div>
+
+      <!-- Форма Email + Пароль -->
+      <form onsubmit="handleEmailAuth(event)" class="space-y-3 text-xs">
+        <div id="authNameWrap">
+          <label class="block font-medium text-gray-700 mb-1">Ваше имя</label>
+          <input id="authNameInput" type="text" placeholder="Например: Айым" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-gray-900 focus:outline-none focus:border-brand-600" />
+        </div>
+        <div>
+          <label class="block font-medium text-gray-700 mb-1">Электронная почта</label>
+          <input id="authEmailInput" type="email" required placeholder="you@example.com" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-gray-900 focus:outline-none focus:border-brand-600" />
+        </div>
+        <div>
+          <label class="block font-medium text-gray-700 mb-1">Пароль</label>
+          <input id="authPasswordInput" type="password" required minlength="6" placeholder="Минимум 6 символов" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-gray-900 focus:outline-none focus:border-brand-600" />
+        </div>
+        <button type="submit" id="authSubmitBtn" class="w-full py-2.5 px-4 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-lg transition-colors shadow-xs">
+          Создать новый аккаунт
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- ЭКРАН 2: ОПРОСНИК ДЛЯ НОВОГО ПОЛЬЗОВАТЕЛЯ (ПЕРСОНАЛИЗАЦИЯ КАТАЛОГА)     -->
+  <!-- ======================================================================= -->
+  <div id="onboardingScreen" class="hidden min-h-screen flex items-center justify-center p-4 bg-gradient-to-b from-brand-50/60 via-white to-gray-50">
+    <div class="w-full max-w-2xl bg-white border border-gray-200 rounded-2xl shadow-xl p-6 sm:p-8 space-y-6 animate-fade">
+      <div class="space-y-1.5 border-b border-gray-100 pb-4">
+        <span class="font-mono text-[11px] font-semibold text-brand-600 bg-brand-50 px-2.5 py-0.5 rounded-full">НАСТРОЙКА ПРОФИЛЯ · ШАГ 1 ИЗ 1</span>
+        <h2 class="text-xl font-bold text-gray-900 pt-1">Подберём университеты и стипендии под вас</h2>
+        <p class="text-xs text-gray-500">Ваш кабинет создан с нуля — никаких чужих файлов. Ответьте на 4 вопроса, чтобы настроить ленту грантов.</p>
+      </div>
+
+      <form onsubmit="completeOnboarding(event)" class="space-y-5 text-xs">
+        <!-- Вопрос 1: Страны -->
+        <div>
+          <label class="block font-semibold text-gray-800 mb-2">1. Какие страны вас интересуют? (можно выбрать несколько)</label>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <label class="flex items-center gap-2 p-2.5 rounded-lg border border-gray-200 bg-gray-50/60 cursor-pointer hover:border-brand-300">
+              <input type="checkbox" value="Китай" checked class="ob-country rounded text-brand-600 focus:ring-brand-600" />
+              <span>🇨🇳 Китай</span>
+            </label>
+            <label class="flex items-center gap-2 p-2.5 rounded-lg border border-gray-200 bg-gray-50/60 cursor-pointer hover:border-brand-300">
+              <input type="checkbox" value="Южная Корея" checked class="ob-country rounded text-brand-600 focus:ring-brand-600" />
+              <span>🇰🇷 Южная Корея</span>
+            </label>
+            <label class="flex items-center gap-2 p-2.5 rounded-lg border border-gray-200 bg-gray-50/60 cursor-pointer hover:border-brand-300">
+              <input type="checkbox" value="Италия" checked class="ob-country rounded text-brand-600 focus:ring-brand-600" />
+              <span>🇮🇹 Италия</span>
+            </label>
+            <label class="flex items-center gap-2 p-2.5 rounded-lg border border-gray-200 bg-gray-50/60 cursor-pointer hover:border-brand-300">
+              <input type="checkbox" value="Германия" class="ob-country rounded text-brand-600 focus:ring-brand-600" />
+              <span>🇩🇪 Германия</span>
+            </label>
+            <label class="flex items-center gap-2 p-2.5 rounded-lg border border-gray-200 bg-gray-50/60 cursor-pointer hover:border-brand-300">
+              <input type="checkbox" value="США" class="ob-country rounded text-brand-600 focus:ring-brand-600" />
+              <span>🇺🇸 США</span>
+            </label>
+            <label class="flex items-center gap-2 p-2.5 rounded-lg border border-gray-200 bg-gray-50/60 cursor-pointer hover:border-brand-300">
+              <input type="checkbox" value="Великобритания" class="ob-country rounded text-brand-600 focus:ring-brand-600" />
+              <span>🇬🇧 Великобритания</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Вопрос 2 и 3: Уровень и Финансирование -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block font-semibold text-gray-800 mb-1.5">2. На какую ступень поступаете?</label>
+            <select id="obLevelSelect" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 text-gray-900 focus:outline-none focus:border-brand-600">
+              <option value="ALL">Показать все ступени</option>
+              <option value="Бакалавриат">Бакалавриат (после школы / колледжа)</option>
+              <option value="Магистратура">Магистратура (после бакалавриата)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block font-semibold text-gray-800 mb-1.5">3. Какое финансирование ищете?</label>
+            <select id="obGrantSelect" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 text-gray-900 focus:outline-none focus:border-brand-600">
+              <option value="ALL">Все варианты (гранты и льготы)</option>
+              <option value="Полный грант">Только полные гранты / стипендии</option>
+              <option value="Бесплатное обучение">Бесплатное обучение / госуниверситеты</option>
+              <option value="Частичная">Частичные стипендии / financial aid</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Вопрос 4: Экзамены -->
+        <div>
+          <label class="block font-semibold text-gray-800 mb-1.5">4. Какие экзамены у вас уже есть или планируете сдавать?</label>
+          <input id="obExamsInput" type="text" placeholder="Например: IELTS 6.5, готовлюсь к CEnT-S / CSCA / SAT" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 text-gray-900 focus:outline-none focus:border-brand-600" />
+        </div>
+
+        <div class="pt-2 flex items-center justify-between gap-3">
+          <button type="button" onclick="skipOnboarding()" class="text-xs text-gray-500 hover:text-gray-800">
+            Пропустить и показать всё
+          </button>
+          <button type="submit" class="px-6 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-lg transition-colors shadow-xs">
+            Открыть мой кабинет →
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- ЭКРАН 3: ОСНОВНОЕ ПРИЛОЖЕНИЕ (РАБОЧЕЕ ПРОСТРАНСТВО ПОЛЬЗОВАТЕЛЯ)        -->
+  <!-- ======================================================================= -->
+  <div id="appShell" class="hidden min-h-screen flex-col lg:flex-row">
+
+    <!-- Мобильный верхний бар -->
+    <header class="lg:hidden bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between sticky top-0 z-30">
       <div class="flex items-center gap-2.5">
         <div class="w-8 h-8 rounded-lg bg-brand-600 flex items-center justify-center text-white shadow-xs">
           <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none" aria-hidden="true">
@@ -100,793 +241,536 @@
             <circle cx="24.5" cy="54.2" r="3.4" fill="currentColor"/>
           </svg>
         </div>
-        <div>
-          <div class="flex items-center gap-1.5">
-            <span class="font-semibold text-sm tracking-tight text-gray-900">UniPilot</span>
-            <span id="planSidebarBadge" class="text-[10px] font-mono font-semibold bg-gray-100 text-gray-700 px-1.5 py-0.2 rounded border border-gray-200">FREE</span>
+        <span class="font-semibold tracking-tight text-gray-900">UniPilot</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="switchTab('apply')" class="text-xs font-medium bg-brand-600 text-white px-2.5 py-1.5 rounded-md">Подать</button>
+        <button onclick="toggleMobileMenu()" class="p-2 rounded-md border border-gray-200 text-gray-600">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Левый сайдбар -->
+    <aside id="sidebar" class="hidden lg:flex flex-col w-64 bg-white border-r border-gray-200 shrink-0 lg:h-screen lg:sticky lg:top-0 z-20">
+      <div class="p-4 border-b border-gray-200 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-brand-600 flex items-center justify-center text-white shadow-xs">
+            <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <ellipse cx="29" cy="14" rx="4.2" ry="11" transform="rotate(-14 29 14)" fill="currentColor"/>
+              <ellipse cx="38" cy="15" rx="4" ry="10.5" transform="rotate(18 38 15)" fill="currentColor"/>
+              <polygon points="15,27 31,21 47,27 31,33" fill="currentColor"/>
+              <path d="M22 29.5v5c0 2 4 3.5 9 3.5s9-1.5 9-3.5v-5" fill="currentColor"/>
+              <path d="M45 27.5v8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="45" cy="36.5" r="1.8" fill="currentColor"/>
+              <path d="M21 38c-5 0-9 3.8-9 8.5 0 4.5 3.6 8 8.2 8.2-.2-2.8 1.8-5.2 4.6-5.2 2.7 0 4.8 2.2 4.8 5 0 .4 0 .8-.1 1.2h12.3c5.8 0 10.2-4.2 10.2-9.6 0-5.1-4.1-8.8-9.5-8.8-3.6 0-6.4 1.3-8.7 2.8-2.4-1.3-5.8-2.1-12.8-2.1Z" fill="currentColor"/>
+              <circle cx="18.5" cy="44.5" r="2" fill="#4F46E5"/>
+              <circle cx="53.5" cy="47.5" r="3.5" fill="currentColor"/>
+              <circle cx="24.5" cy="54.2" r="3.4" fill="currentColor"/>
+            </svg>
           </div>
-          <p class="text-[11px] text-gray-500">Global Admissions OS</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- Навигация -->
-    <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-      <div class="px-2.5 pb-1.5 text-[11px] font-medium uppercase tracking-wider text-gray-400">Платформа</div>
-
-      <button onclick="switchTab('overview')" data-tab="overview" class="nav-btn w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-medium bg-brand-50 text-brand-700 border border-brand-200/70 transition-colors">
-        <span class="flex items-center gap-2.5">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
-          Обзор (Дашборд)
-        </span>
-        <span id="navPctBadge" class="font-mono text-[10px] text-brand-600 bg-white px-1.5 py-0.5 rounded border border-brand-200">50%</span>
-      </button>
-
-      <button onclick="switchTab('universities')" data-tab="universities" class="nav-btn w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100/80 transition-colors">
-        <span class="flex items-center gap-2.5">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
-          Гранты и Вузы
-        </span>
-        <span class="font-mono text-[10px] text-brand-600 bg-brand-50 px-1.5 py-0.5 rounded border border-brand-200/60">18</span>
-      </button>
-
-      <button onclick="switchTab('exams')" data-tab="exams" class="nav-btn w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100/80 transition-colors">
-        <span class="flex items-center gap-2.5">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-          Экзамены и Курсы
-        </span>
-        <span id="examBookingsBadge" class="font-mono text-[10px] text-brand-700 bg-brand-50 px-1.5 py-0.5 rounded border border-brand-200">1</span>
-      </button>
-
-      <button onclick="switchTab('documents')" data-tab="documents" class="nav-btn w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100/80 transition-colors">
-        <span class="flex items-center gap-2.5">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-          База документов
-        </span>
-        <span id="docBadgeCount" class="font-mono text-[10px] text-brand-700 bg-brand-50 border border-brand-200 px-1.5 py-0.5 rounded">3/6</span>
-      </button>
-
-      <button onclick="switchTab('apply')" data-tab="apply" class="nav-btn w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100/80 transition-colors">
-        <span class="flex items-center gap-2.5">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
-          Подача в вуз
-        </span>
-        <span id="appsCountBadge" class="font-mono text-[10px] text-white bg-brand-600 px-1.5 py-0.5 rounded">1</span>
-      </button>
-
-      <button onclick="switchTab('aimail')" data-tab="aimail" class="nav-btn w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100/80 transition-colors">
-        <span class="flex items-center gap-2.5">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-          ИИ-Почта (Email)
-        </span>
-        <span class="w-2 h-2 rounded-full bg-brand-600"></span>
-      </button>
-
-      <button onclick="switchTab('pricing')" data-tab="pricing" class="nav-btn w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100/80 transition-colors">
-        <span class="flex items-center gap-2.5">
-          <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-          Тарифы и оплата
-        </span>
-        <span class="font-mono text-[10px] text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded">PRO</span>
-      </button>
-
-      <button onclick="switchTab('security')" data-tab="security" class="nav-btn w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100/80 transition-colors">
-        <span class="flex items-center gap-2.5">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-          Кибербезопасность
-        </span>
-        <span id="vaultLockIndicator" class="font-mono text-[10px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">TLS</span>
-      </button>
-
-      <div class="pt-4 px-2.5 pb-1.5 text-[11px] font-medium uppercase tracking-wider text-gray-400">ИИ-Ассистент</div>
-      <button onclick="toggleCopilot()" class="w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100/80 transition-colors">
-        <span class="flex items-center gap-2.5">
-          <svg class="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-          UniPilot Copilot
-        </span>
-        <span id="aiQuotaPill" class="font-mono text-[10px] text-brand-700 bg-brand-50 border border-brand-200 px-1.5 py-0.5 rounded">5/5</span>
-      </button>
-    </nav>
-
-    <!-- Низ сайдбара -->
-    <div class="p-3 border-t border-gray-200 space-y-2.5 bg-gray-50/60">
-      <div class="bg-white border border-gray-200 rounded-lg p-2.5">
-        <div class="flex items-center justify-between text-xs mb-1">
-          <span class="font-medium text-gray-700">Текущий тариф</span>
-          <span id="sidebarPlanName" class="font-mono font-semibold text-brand-600">Free</span>
-        </div>
-        <p id="sidebarPlanNote" class="text-[11px] text-gray-500">5 ИИ-запросов/день · 3 документа</p>
-        <button onclick="switchTab('pricing')" class="mt-2 w-full py-1.5 px-2.5 bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 text-[11px] font-semibold rounded transition-colors">
-          Перейти на Pro ($9/мес) →
-        </button>
-      </div>
-    </div>
-  </aside>
-
-  <!-- Основной контент -->
-  <main class="flex-1 min-w-0 flex flex-col">
-    <div class="hidden lg:flex items-center justify-between bg-white border-b border-gray-200 px-8 py-3 sticky top-0 z-10">
-      <div class="flex items-center gap-2 text-xs text-gray-500">
-        <span>UniPilot</span>
-        <span>/</span>
-        <span id="breadcrumbCurrent" class="font-medium text-gray-900">Обзор и аналитика поступления</span>
-      </div>
-      <div class="flex items-center gap-2.5">
-        <button onclick="switchTab('pricing')" class="text-xs font-medium bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-3 py-1.5 rounded-md transition-colors">
-          ★ Тарифы и Pro-доступ
-        </button>
-        <button onclick="switchTab('apply')" class="text-xs font-medium bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 px-3 py-1.5 rounded-md transition-colors">
-          Подать заявку
-        </button>
-        <button onclick="toggleCopilot()" class="text-xs font-medium bg-brand-600 hover:bg-brand-700 text-white px-3 py-1.5 rounded-md transition-colors shadow-xs">
-          Спросить ИИ
-        </button>
-      </div>
-    </div>
-
-    <div class="p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
-
-      <!-- ==================== ВКЛАДКА 1: ОБЗОР ==================== -->
-      <section id="tab-overview" class="tab-section space-y-6 animate-fade">
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-gray-900">Единый центр поступления за границу</h1>
-            <p class="text-xs sm:text-sm text-gray-500 mt-1">Китай · Южная Корея · Италия · Германия · США · Великобритания</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <button onclick="switchTab('pricing')" class="text-xs font-medium bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-3 py-2 rounded-md transition-colors">
-              Открыть безлимит Pro
-            </button>
-            <button onclick="switchTab('apply')" class="text-xs font-medium bg-brand-600 hover:bg-brand-700 text-white px-3 py-2 rounded-md transition-colors">
-              Подать заявку в вуз
-            </button>
+            <div class="flex items-center gap-1.5">
+              <span class="font-semibold text-sm tracking-tight text-gray-900">UniPilot</span>
+              <span class="text-[10px] font-mono font-semibold bg-brand-50 text-brand-700 px-1.5 py-0.2 rounded border border-brand-200">OS</span>
+            </div>
+            <p id="providerBadgeLabel" class="text-[11px] text-gray-500">Email аккаунт</p>
           </div>
         </div>
+      </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-          <div class="bg-white subtle-border rounded-lg p-4 card-hover">
-            <div class="flex items-center justify-between text-xs text-gray-500">
-              <span>База документов</span>
-              <span class="font-mono text-brand-700 bg-brand-50 border border-brand-200 px-1.5 py-0.5 rounded">Досье</span>
-            </div>
-            <div class="mt-2 flex items-baseline gap-2">
-              <span id="kpiReadiness" class="text-2xl font-semibold font-mono tracking-tight text-gray-900">50%</span>
-              <span id="kpiDocsFraction" class="text-xs text-gray-500">3 из 6</span>
-            </div>
-            <div class="mt-3 w-full h-1.5 bg-gray-100 rounded-full overflow-hidden">
-              <div id="kpiReadinessBar" class="h-full bg-brand-600 rounded-full transition-all duration-500" style="width: 50%"></div>
-            </div>
-          </div>
+      <!-- Навигация -->
+      <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+        <div class="px-2.5 pb-1.5 text-[11px] font-medium uppercase tracking-wider text-gray-400">Рабочее пространство</div>
 
-          <div class="bg-white subtle-border rounded-lg p-4 card-hover">
-            <div class="flex items-center justify-between text-xs text-gray-500">
-              <span>Экзамены и курсы</span>
-              <span class="font-mono text-brand-600">6 стран</span>
-            </div>
-            <div class="mt-2 flex items-baseline gap-2">
-              <span id="kpiExamBookings" class="text-2xl font-semibold font-mono tracking-tight text-gray-900">1</span>
-              <span class="text-xs text-gray-500">активная запись</span>
-            </div>
-            <p class="mt-3 text-[11px] text-gray-500 truncate">IELTS · SAT · CEnT-S · CSCA · HSK · TOPIK · TestAS</p>
-          </div>
+        <button onclick="switchTab('overview')" data-tab="overview" class="nav-btn w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-medium bg-brand-50 text-brand-700 border border-brand-200/70 transition-colors">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+            Обзор (Дашборд)
+          </span>
+          <span id="navPctBadge" class="font-mono text-[10px] text-brand-600 bg-white px-1.5 py-0.5 rounded border border-brand-200">0%</span>
+        </button>
 
-          <div class="bg-white subtle-border rounded-lg p-4 card-hover">
-            <div class="flex items-center justify-between text-xs text-gray-500">
-              <span>Заявки в вузы</span>
-              <span class="font-mono text-brand-700 bg-brand-50 border border-brand-200 px-1.5 py-0.5 rounded">Прямая подача</span>
-            </div>
-            <div class="mt-2 flex items-baseline gap-2">
-              <span id="kpiAppsCount" class="text-2xl font-semibold font-mono tracking-tight text-gray-900">1</span>
-              <span class="text-xs text-gray-500">отправлено с сайта</span>
-            </div>
-            <p class="mt-3 text-[11px] text-brand-600 font-medium">Пакет файлов прикрепляется из базы</p>
-          </div>
+        <button onclick="switchTab('universities')" data-tab="universities" class="nav-btn w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100/80 transition-colors">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
+            Мои гранты и вузы
+          </span>
+          <span id="sidebarMatchedCount" class="font-mono text-[10px] text-brand-600 bg-brand-50 px-1.5 py-0.5 rounded border border-brand-200/60">0</span>
+        </button>
 
-          <div class="bg-white subtle-border rounded-lg p-4 card-hover">
-            <div class="flex items-center justify-between text-xs text-gray-500">
-              <span>Статус аккаунта</span>
-              <span id="kpiPlanTag" class="font-mono text-gray-700 bg-gray-100 border border-gray-200 px-1.5 py-0.5 rounded">Free</span>
-            </div>
-            <div class="mt-2 flex items-baseline gap-2">
-              <span id="kpiQuotaText" class="text-2xl font-semibold font-mono tracking-tight text-gray-900">5 / 5</span>
-              <span class="text-xs text-gray-500">AI-запросов</span>
-            </div>
-            <p class="mt-3 text-[11px] text-brand-600 font-medium cursor-pointer hover:underline" onclick="switchTab('pricing')">Снять лимиты на тарифе Pro →</p>
+        <button onclick="switchTab('exams')" data-tab="exams" class="nav-btn w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100/80 transition-colors">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            Экзамены и Курсы
+          </span>
+          <span id="examBookingsBadge" class="font-mono text-[10px] text-gray-600 bg-gray-100 px-1.5 py-0.5 rounded">0</span>
+        </button>
+
+        <button onclick="switchTab('documents')" data-tab="documents" class="nav-btn w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100/80 transition-colors">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            База документов
+          </span>
+          <span id="docBadgeCount" class="font-mono text-[10px] text-brand-700 bg-brand-50 border border-brand-200 px-1.5 py-0.5 rounded">0/6</span>
+        </button>
+
+        <button onclick="switchTab('apply')" data-tab="apply" class="nav-btn w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100/80 transition-colors">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+            Подача в вуз
+          </span>
+          <span id="appsCountBadge" class="font-mono text-[10px] text-gray-600 bg-gray-100 px-1.5 py-0.5 rounded">0</span>
+        </button>
+
+        <button onclick="switchTab('aimail')" data-tab="aimail" class="nav-btn w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100/80 transition-colors">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+            ИИ-Почта (Email)
+          </span>
+        </button>
+
+        <button onclick="switchTab('security')" data-tab="security" class="nav-btn w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100/80 transition-colors">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            Кибербезопасность
+          </span>
+          <span class="font-mono text-[10px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">TLS</span>
+        </button>
+      </nav>
+
+      <!-- Профиль пользователя и выход -->
+      <div class="p-3 border-t border-gray-200 space-y-2.5 bg-gray-50/60">
+        <div class="bg-white border border-gray-200 rounded-lg p-2.5 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span id="sidebarUserName" class="text-xs font-semibold text-gray-900 truncate">Пользователь</span>
+            <button onclick="reopenOnboarding()" class="text-[10px] text-brand-600 hover:underline font-medium">Опросник</button>
           </div>
+          <p id="sidebarUserEmail" class="text-[11px] font-mono text-gray-500 truncate">user@example.com</p>
         </div>
 
-        <!-- Карта обязательных экзаменов по 6 странам -->
-        <div class="bg-white subtle-border rounded-lg p-5 space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-gray-100">
+        <button onclick="logoutUser()" class="w-full py-1.5 px-3 bg-white hover:bg-red-50 text-gray-700 hover:text-red-700 border border-gray-200 hover:border-red-200 text-xs font-medium rounded-md transition-colors">
+          Выйти из аккаунта
+        </button>
+      </div>
+    </aside>
+
+    <!-- Основной контент -->
+    <main class="flex-1 min-w-0 flex flex-col">
+      <div class="hidden lg:flex items-center justify-between bg-white border-b border-gray-200 px-8 py-3 sticky top-0 z-10">
+        <div class="flex items-center gap-2 text-xs text-gray-500">
+          <span>UniPilot</span>
+          <span>/</span>
+          <span id="breadcrumbCurrent" class="font-medium text-gray-900">Обзор кабинета</span>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <button onclick="reopenOnboarding()" class="text-xs font-medium bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 px-3 py-1.5 rounded-md">
+            Изменить ответы опросника
+          </button>
+          <button onclick="switchTab('documents')" class="text-xs font-medium bg-brand-600 hover:bg-brand-700 text-white px-3 py-1.5 rounded-md shadow-xs">
+            + Загрузить документ
+          </button>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
+
+        <!-- ==================== ВКЛАДКА 1: ОБЗОР ==================== -->
+        <section id="tab-overview" class="tab-section space-y-6 animate-fade">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
-              <h2 class="text-sm font-semibold text-gray-900">Какие экзамены нужны по странам (Сводка)</h2>
-              <p class="text-xs text-gray-500 mt-0.5">Базовый язык (IELTS / TOEFL) + обязательные национальные и вступительные тесты</p>
+              <h1 id="welcomeUserHeading" class="text-xl sm:text-2xl font-semibold tracking-tight text-gray-900">Добро пожаловать в UniPilot</h1>
+              <p id="userPreferencesSummary" class="text-xs sm:text-sm text-gray-500 mt-1">Ваше рабочее пространство готово к работе. Загрузите первые документы и выберите программы.</p>
             </div>
-            <button onclick="switchTab('exams')" class="text-xs font-semibold text-brand-600 hover:underline">Перейти к записи на экзамены и курсы →</button>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
-            <div class="p-3.5 rounded-lg bg-gray-50 border border-gray-200">
-              <div class="font-semibold text-gray-900 mb-1">🇨🇳 Китай (CN)</div>
-              <p class="text-gray-600"><strong>CSCA</strong> (стандартизированный тест для поступающих в вузы КНР), <strong>HSK 4–6</strong> (для обучения на китайском) или <strong>IELTS / TOEFL</strong>.</p>
-            </div>
-            <div class="p-3.5 rounded-lg bg-gray-50 border border-gray-200">
-              <div class="font-semibold text-gray-900 mb-1">🇮🇹 Италия (IT)</div>
-              <p class="text-gray-600"><strong>CEnT-S</strong> (единый тест CISIA на английском языке), <strong>TOLC-I / TOLC-E</strong>, <strong>IMAT</strong> (медицина), <strong>SAT</strong> и <strong>IELTS 5.5–6.5</strong>.</p>
-            </div>
-            <div class="p-3.5 rounded-lg bg-gray-50 border border-gray-200">
-              <div class="font-semibold text-gray-900 mb-1">🇰🇷 Южная Корея (KR)</div>
-              <p class="text-gray-600"><strong>TOPIK 3–6</strong> (корейский язык), <strong>IELTS / TOEFL</strong> (для английских треков и GKS), а также портфолио/собеседование.</p>
-            </div>
-            <div class="p-3.5 rounded-lg bg-gray-50 border border-gray-200">
-              <div class="font-semibold text-gray-900 mb-1">🇩🇪 Германия (DE)</div>
-              <p class="text-gray-600"><strong>TestAS</strong> (тест академических способностей для бакалавриата), <strong>TestDaF / Goethe C1 / DSH</strong> или <strong>IELTS / TOEFL</strong>.</p>
-            </div>
-            <div class="p-3.5 rounded-lg bg-gray-50 border border-gray-200">
-              <div class="font-semibold text-gray-900 mb-1">🇺🇸 США (US)</div>
-              <p class="text-gray-600"><strong>SAT / ACT</strong>, <strong>IELTS / TOEFL / Duolingo English Test</strong>, <strong>GRE / GMAT</strong> (магистратура).</p>
-            </div>
-            <div class="p-3.5 rounded-lg bg-gray-50 border border-gray-200">
-              <div class="font-semibold text-gray-900 mb-1">🇬🇧 Великобритания (UK)</div>
-              <p class="text-gray-600"><strong>IELTS Academic (UKVI)</strong>, <strong>TMUA / ESAT</strong> (инженерия/CS), <strong>UCAT</strong> (медицина), <strong>LNAT</strong> (право).</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ==================== ВКЛАДКА 2: ГРАНТЫ И ВУЗЫ ==================== -->
-      <section id="tab-universities" class="tab-section hidden space-y-6 animate-fade">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <h1 class="text-xl font-semibold tracking-tight text-gray-900">Популярные гранты, стипендии и вузы (6 стран)</h1>
-            <p class="text-xs sm:text-sm text-gray-500 mt-1">Китай · Южная Корея · Италия · Германия · США · Великобритания</p>
-          </div>
-          <div class="text-xs font-mono text-gray-500 bg-white border border-gray-200 px-3 py-1.5 rounded-md">
-            Найдено: <span id="filteredCount" class="font-semibold text-brand-600">18</span>
-          </div>
-        </div>
-
-        <div class="bg-white subtle-border rounded-lg p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <div>
-            <label class="block text-[11px] font-medium text-gray-500 mb-1">Страна</label>
-            <select id="filterCountry" onchange="renderCatalog()" class="w-full text-xs bg-gray-50 border border-gray-200 rounded-md px-2.5 py-2 text-gray-900 focus:outline-none focus:border-brand-600">
-              <option value="ALL">Все 6 стран</option>
-              <option value="Китай">🇨🇳 Китай</option>
-              <option value="Южная Корея">🇰🇷 Южная Корея</option>
-              <option value="Италия">🇮🇹 Италия</option>
-              <option value="Германия">🇩🇪 Германия</option>
-              <option value="США">🇺🇸 США</option>
-              <option value="Великобритания">🇬🇧 Великобритания</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-[11px] font-medium text-gray-500 mb-1">Уровень</label>
-            <select id="filterLevel" onchange="renderCatalog()" class="w-full text-xs bg-gray-50 border border-gray-200 rounded-md px-2.5 py-2 text-gray-900 focus:outline-none focus:border-brand-600">
-              <option value="ALL">Все уровни</option>
-              <option value="Бакалавриат">Бакалавриат</option>
-              <option value="Магистратура">Магистратура</option>
-              <option value="Все ступени">Все ступени</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-[11px] font-medium text-gray-500 mb-1">Финансирование</label>
-            <select id="filterGrant" onchange="renderCatalog()" class="w-full text-xs bg-gray-50 border border-gray-200 rounded-md px-2.5 py-2 text-gray-900 focus:outline-none focus:border-brand-600">
-              <option value="ALL">Любой формат</option>
-              <option value="Полный грант">Полный грант / стипендия</option>
-              <option value="Бесплатное обучение">Бесплатное обучение / госуз</option>
-              <option value="Частичная">Частичная помощь / aid</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-[11px] font-medium text-gray-500 mb-1">Поиск</label>
-            <input id="filterSearch" oninput="renderCatalog()" type="text" placeholder="CSC, GKS, DSU, DAAD, Chevening..." class="w-full text-xs bg-gray-50 border border-gray-200 rounded-md px-2.5 py-2 text-gray-900 focus:outline-none focus:border-brand-600" />
-          </div>
-        </div>
-
-        <div id="catalogGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-      </section>
-
-      <!-- ==================== ВКЛАДКА 3: ЭКЗАМЕНЫ И КУРСЫ ==================== -->
-      <section id="tab-exams" class="tab-section hidden space-y-6 animate-fade">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <h1 class="text-xl font-semibold tracking-tight text-gray-900">Экзамены, тестирование и курсы подготовки</h1>
-            <p class="text-xs sm:text-sm text-gray-500 mt-1">IELTS · SAT · CEnT-S · CSCA · HSK · TOPIK · TestAS · TMUA — выбор экзамена по стране и запись</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <button onclick="openPartnerSchoolModal()" class="text-xs font-medium bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 px-3 py-1.5 rounded-md">
-              + Разместить свой курс (B2B)
-            </button>
-            <div class="text-xs font-mono text-gray-500 bg-white border border-gray-200 px-3 py-1.5 rounded-md">
-              Записей: <span id="myBookingsCount" class="font-semibold text-brand-600">1</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="bg-white subtle-border rounded-lg p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label class="block text-[11px] font-medium text-gray-500 mb-1">Страна назначения</label>
-            <select id="examCountryFilter" onchange="renderExamsAndCourses()" class="w-full text-xs bg-gray-50 border border-gray-200 rounded-md px-2.5 py-2 text-gray-900 focus:outline-none focus:border-brand-600">
-              <option value="ALL">Все страны (Международные + 6 стран)</option>
-              <option value="База">🌍 База (IELTS / TOEFL / SAT / DET)</option>
-              <option value="Китай">🇨🇳 Китай (CSCA / HSK)</option>
-              <option value="Италия">🇮🇹 Италия (CEnT-S / TOLC / IMAT)</option>
-              <option value="Южная Корея">🇰🇷 Южная Корея (TOPIK)</option>
-              <option value="Германия">🇩🇪 Германия (TestAS / TestDaF)</option>
-              <option value="США">🇺🇸 США (SAT / ACT / GRE)</option>
-              <option value="Великобритания">🇬🇧 Великобритания (IELTS UKVI / TMUA / UCAT)</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-[11px] font-medium text-gray-500 mb-1">Тип активности</label>
-            <select id="examTypeFilter" onchange="renderExamsAndCourses()" class="w-full text-xs bg-gray-50 border border-gray-200 rounded-md px-2.5 py-2 text-gray-900 focus:outline-none focus:border-brand-600">
-              <option value="ALL">Экзамены и курсы подготовки</option>
-              <option value="Экзамен">Официальная сдача экзамена</option>
-              <option value="Курс">Курс подготовки / буткемп</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-[11px] font-medium text-gray-500 mb-1">Поиск</label>
-            <input id="examSearchInput" oninput="renderExamsAndCourses()" type="text" placeholder="IELTS, CEnT-S, CSCA, HSK, SAT..." class="w-full text-xs bg-gray-50 border border-gray-200 rounded-md px-2.5 py-2 text-gray-900 focus:outline-none focus:border-brand-600" />
-          </div>
-        </div>
-
-        <div id="examsCatalogGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-
-        <div class="bg-white subtle-border rounded-lg p-5 space-y-3">
-          <div class="flex items-center justify-between pb-3 border-b border-gray-100">
-            <h2 class="text-sm font-semibold text-gray-900">Мои записи на экзамены и курсы</h2>
-            <span class="text-[11px] font-mono text-brand-700 bg-brand-50 border border-brand-200 px-2 py-0.5 rounded">Расписание</span>
-          </div>
-          <div id="myExamBookingsList" class="space-y-2 text-xs"></div>
-        </div>
-      </section>
-
-      <!-- ==================== ВКЛАДКА 4: БАЗА ДОКУМЕНТОВ ==================== -->
-      <section id="tab-documents" class="tab-section hidden space-y-6 animate-fade">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <h1 class="text-xl font-semibold tracking-tight text-gray-900">Защищённая база документов (Document Vault)</h1>
-            <p class="text-xs sm:text-sm text-gray-500 mt-1">Загружайте файлы с проверкой типа, размера и контрольной суммы SHA-256</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <button onclick="toggleVaultLock()" id="vaultLockBtn" class="text-xs font-medium bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 px-3 py-1.5 rounded-md">
-              🔒 Заблокировать PIN-кодом
-            </button>
-            <div class="bg-white border border-gray-200 px-3 py-1.5 rounded-md text-xs">
-              Загружено: <span id="docsVerifiedCounter" class="font-mono font-semibold text-brand-600">3 из 6</span>
-            </div>
-          </div>
-        </div>
-
-        <div id="vaultLockedScreen" class="hidden bg-white subtle-border rounded-lg p-8 text-center max-w-md mx-auto space-y-4">
-          <div class="w-12 h-12 rounded-full bg-brand-50 text-brand-600 flex items-center justify-center mx-auto">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-          </div>
-          <h2 class="text-base font-semibold text-gray-900">Хранилище документов заблокировано</h2>
-          <p class="text-xs text-gray-500">Введите ваш 4-значный PIN-код для доступа к документам.</p>
-          <div class="flex gap-2 justify-center">
-            <input id="vaultUnlockPinInput" type="password" maxlength="4" placeholder="PIN" class="w-28 text-center font-mono text-sm bg-gray-50 border border-gray-200 rounded-md px-3 py-2 focus:outline-none focus:border-brand-600" />
-            <button onclick="unlockVaultWithPin()" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-medium rounded-md">Разблокировать</button>
-          </div>
-        </div>
-
-        <div id="vaultContentArea" class="space-y-6">
-          <form onsubmit="handleDocumentUpload(event)" class="bg-white subtle-border rounded-lg p-5 space-y-4">
-            <div class="flex items-center justify-between pb-3 border-b border-gray-100">
-              <div>
-                <h2 class="text-sm font-semibold text-gray-900">Загрузить документ в базу</h2>
-                <p class="text-xs text-gray-500">Разрешены: PDF, JPG, PNG, DOCX · Макс. 10 МБ · Автопроверка SHA-256</p>
-              </div>
-              <span class="text-[11px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">Защищённая загрузка</span>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <div>
-                <label class="block text-[11px] font-medium text-gray-700 mb-1">Категория документа</label>
-                <select id="uploadDocSlot" class="w-full text-xs bg-gray-50 border border-gray-200 rounded-md px-3 py-2 text-gray-900 focus:outline-none focus:border-brand-600">
-                  <option value="passport">Загранпаспорт</option>
-                  <option value="transcript">Аттестат / диплом и выписка оценок</option>
-                  <option value="ielts">Языковой сертификат (IELTS / TOEFL / HSK / TOPIK)</option>
-                  <option value="exams_cert">Вступительный тест (SAT / CEnT-S / CSCA / TestAS)</option>
-                  <option value="cv">Мотивационное письмо / CV</option>
-                  <option value="apostille">Апостиль / перевод / финансовые справки</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-[11px] font-medium text-gray-700 mb-1">Примечание / серия / балл</label>
-                <input id="uploadDocNote" type="text" placeholder="Например: IELTS 7.0 или скан с апостилем" class="w-full text-xs bg-gray-50 border border-gray-200 rounded-md px-3 py-2 text-gray-900 focus:outline-none focus:border-brand-600" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-medium text-gray-700 mb-1">Файл</label>
-                <input id="uploadDocFile" type="file" accept=".pdf,.jpg,.jpeg,.png,.docx" class="w-full text-xs bg-gray-50 border border-gray-200 rounded-md px-2.5 py-1.5 text-gray-700 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-xs file:font-medium file:bg-brand-50 file:text-brand-700" />
-              </div>
-            </div>
-
-            <div class="flex justify-end">
-              <button type="submit" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-medium rounded-md transition-colors">
-                Сохранить и подписать SHA-256
+            <div class="flex items-center gap-2">
+              <button onclick="switchTab('documents')" class="text-xs font-medium bg-white hover:bg-brand-50 text-brand-700 border border-brand-200 px-3 py-2 rounded-md">
+                Загрузить документы
+              </button>
+              <button onclick="switchTab('universities')" class="text-xs font-medium bg-brand-600 hover:bg-brand-700 text-white px-3 py-2 rounded-md">
+                Подобранные гранты
               </button>
             </div>
-          </form>
-
-          <div id="documentsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-        </div>
-      </section>
-
-      <!-- ==================== ВКЛАДКА 5: ПОДАЧА ЗАЯВКИ В УНИВЕРСИТЕТ ==================== -->
-      <section id="tab-apply" class="tab-section hidden space-y-6 animate-fade">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <h1 class="text-xl font-semibold tracking-tight text-gray-900">Подача заявки в университет на сайте</h1>
-            <p class="text-xs sm:text-sm text-gray-500 mt-1">Выберите программу/грант, прикрепите загруженные документы из базы и отправьте заявку</p>
           </div>
-          <div class="text-xs font-mono text-gray-500 bg-white border border-gray-200 px-3 py-1.5 rounded-md">
-            Подано заявок: <span id="appsCounterLabel" class="font-semibold text-brand-600">1</span>
+
+          <!-- 4 чистые метрики нового пользователя -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="bg-white subtle-border rounded-lg p-4 card-hover">
+              <div class="flex items-center justify-between text-xs text-gray-500">
+                <span>База документов</span>
+                <span class="font-mono text-brand-700 bg-brand-50 border border-brand-200 px-1.5 py-0.5 rounded">Чистый старт</span>
+              </div>
+              <div class="mt-2 flex items-baseline gap-2">
+                <span id="kpiReadiness" class="text-2xl font-semibold font-mono tracking-tight text-gray-900">0%</span>
+                <span id="kpiDocsFraction" class="text-xs text-gray-500">0 из 6</span>
+              </div>
+              <div class="mt-3 w-full h-1.5 bg-gray-100 rounded-full overflow-hidden">
+                <div id="kpiReadinessBar" class="h-full bg-brand-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div class="bg-white subtle-border rounded-lg p-4 card-hover">
+              <div class="flex items-center justify-between text-xs text-gray-500">
+                <span>Подобрано программ</span>
+                <span class="font-mono text-brand-600">По опроснику</span>
+              </div>
+              <div class="mt-2 flex items-baseline gap-2">
+                <span id="kpiMatchedPrograms" class="text-2xl font-semibold font-mono tracking-tight text-gray-900">0</span>
+                <span class="text-xs text-gray-500">грантов и вузов</span>
+              </div>
+              <p class="mt-3 text-[11px] text-brand-600 font-medium cursor-pointer hover:underline" onclick="switchTab('universities')">Открыть подборку →</p>
+            </div>
+
+            <div class="bg-white subtle-border rounded-lg p-4 card-hover">
+              <div class="flex items-center justify-between text-xs text-gray-500">
+                <span>Записи на экзамены</span>
+                <span class="font-mono text-gray-600">Расписание</span>
+              </div>
+              <div class="mt-2 flex items-baseline gap-2">
+                <span id="kpiExamBookings" class="text-2xl font-semibold font-mono tracking-tight text-gray-900">0</span>
+                <span class="text-xs text-gray-500">активных записей</span>
+              </div>
+              <p class="mt-3 text-[11px] text-gray-500 cursor-pointer hover:underline" onclick="switchTab('exams')">Выбрать экзамен / курс →</p>
+            </div>
+
+            <div class="bg-white subtle-border rounded-lg p-4 card-hover">
+              <div class="flex items-center justify-between text-xs text-gray-500">
+                <span>Поданные заявки</span>
+                <span class="font-mono text-gray-600">Трекер</span>
+              </div>
+              <div class="mt-2 flex items-baseline gap-2">
+                <span id="kpiAppsCount" class="text-2xl font-semibold font-mono tracking-tight text-gray-900">0</span>
+                <span class="text-xs text-gray-500">отправлено с сайта</span>
+              </div>
+              <p class="mt-3 text-[11px] text-gray-500 cursor-pointer hover:underline" onclick="switchTab('apply')">Перейти к подаче →</p>
+            </div>
           </div>
-        </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <form onsubmit="handleApplicationSubmit(event)" class="lg:col-span-7 bg-white subtle-border rounded-lg p-5 space-y-4">
-            <h2 class="text-sm font-semibold text-gray-900 pb-3 border-b border-gray-100">Анкета абитуриента</h2>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-medium text-gray-700 mb-1">Университет или грант</label>
-                <select id="applyTargetSelect" class="w-full text-xs bg-gray-50 border border-gray-200 rounded-md px-3 py-2 text-gray-900 focus:outline-none focus:border-brand-600"></select>
+          <!-- Пошаговый старт для нового аккаунта -->
+          <div class="bg-white subtle-border rounded-lg p-5 space-y-4">
+            <h2 class="text-sm font-semibold text-gray-900 border-b border-gray-100 pb-3">Первые шаги в новом аккаунте</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+              <div class="p-4 rounded-lg bg-gray-50 border border-gray-200 space-y-2">
+                <span class="font-mono text-[10px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded">ШАГ 1</span>
+                <div class="font-semibold text-gray-900">Загрузите свои документы</div>
+                <p class="text-gray-600">Сейчас ваша база полностью пуста. Добавьте паспорт, выписку оценок и языковой сертификат.</p>
+                <button onclick="switchTab('documents')" class="text-brand-600 font-semibold hover:underline">Открыть базу документов →</button>
               </div>
-              <div>
-                <label class="block text-xs font-medium text-gray-700 mb-1">Набор / семестр</label>
-                <select id="applyIntakeSelect" class="w-full text-xs bg-gray-50 border border-gray-200 rounded-md px-3 py-2 text-gray-900 focus:outline-none focus:border-brand-600">
-                  <option value="Fall 2027 (Осень 2027)">Fall 2027 (Осень 2027)</option>
-                  <option value="Spring 2027 (Весна 2027)">Spring 2027 (Весна 2027)</option>
-                </select>
+              <div class="p-4 rounded-lg bg-gray-50 border border-gray-200 space-y-2">
+                <span class="font-mono text-[10px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded">ШАГ 2</span>
+                <div class="font-semibold text-gray-900">Запишитесь на нужные экзамены</div>
+                <p class="text-gray-600">IELTS, SAT, CEnT-S, CSCA, HSK, TOPIK или TestAS — подберите тест под выбранные страны.</p>
+                <button onclick="switchTab('exams')" class="text-brand-600 font-semibold hover:underline">Перейти к экзаменам →</button>
               </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-medium text-gray-700 mb-1">Имя и фамилия (как в паспорте)</label>
-                <input id="applyApplicantName" type="text" required value="Aigerim S." class="w-full text-xs bg-gray-50 border border-gray-200 rounded-md px-3 py-2 text-gray-900 focus:outline-none focus:border-brand-600" />
-              </div>
-              <div>
-                <label class="block text-xs font-medium text-gray-700 mb-1">Контактный Email</label>
-                <input id="applyApplicantEmail" type="email" required placeholder="student@example.com" class="w-full text-xs bg-gray-50 border border-gray-200 rounded-md px-3 py-2 text-gray-900 focus:outline-none focus:border-brand-600" />
+              <div class="p-4 rounded-lg bg-gray-50 border border-gray-200 space-y-2">
+                <span class="font-mono text-[10px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded">ШАГ 3</span>
+                <div class="font-semibold text-gray-900">Подайте заявку в вуз</div>
+                <p class="text-gray-600">Прикрепите загруженные файлы из своей базы и отправьте заявку прямо с сайта.</p>
+                <button onclick="switchTab('apply')" class="text-brand-600 font-semibold hover:underline">Подать заявку →</button>
               </div>
             </div>
-
-            <div>
-              <label class="block text-xs font-medium text-gray-700 mb-1">Прикрепить документы из вашей базы</label>
-              <div id="applyDocChecklist" class="grid grid-cols-1 sm:grid-cols-2 gap-2 p-3 rounded-lg bg-gray-50 border border-gray-200 text-xs"></div>
-            </div>
-
-            <div>
-              <label class="block text-xs font-medium text-gray-700 mb-1">Сопроводительное письмо / комментарий</label>
-              <textarea id="applyMotivationText" rows="3" class="w-full text-xs bg-gray-50 border border-gray-200 rounded-md p-2.5 text-gray-800 focus:outline-none focus:border-brand-600">Прошу рассмотреть мою кандидатуру на поступление и участие в стипендиальной программе. Базовый пакет документов прикреплён из защищённого хранилища UniPilot.</textarea>
-            </div>
-
-            <label class="flex items-start gap-2 text-xs text-gray-600 cursor-pointer">
-              <input type="checkbox" required checked class="mt-0.5 rounded border-gray-300 text-brand-600 focus:ring-brand-600" />
-              <span>Подтверждаю достоверность данных и передачу выбранных документов в приёмную комиссию.</span>
-            </label>
-
-            <button type="submit" class="w-full py-2.5 px-4 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-md transition-colors shadow-xs">
-              Отправить заявку в университет
-            </button>
-          </form>
-
-          <div class="lg:col-span-5 bg-white subtle-border rounded-lg p-5 space-y-4">
-            <div class="flex items-center justify-between pb-3 border-b border-gray-100">
-              <h2 class="text-sm font-semibold text-gray-900">Реестр поданных заявок</h2>
-              <span class="text-[11px] font-mono text-brand-700 bg-brand-50 border border-brand-200 px-2 py-0.5 rounded">Трекер</span>
-            </div>
-            <div id="submittedApplicationsList" class="space-y-3 text-xs"></div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- ==================== ВКЛАДКА 6: ИИ-ПОЧТА ==================== -->
-      <section id="tab-aimail" class="tab-section hidden space-y-6 animate-fade">
-        <div>
-          <h1 class="text-xl font-semibold tracking-tight text-gray-900">ИИ-Почта и отправка писем университетам</h1>
-          <p class="text-xs sm:text-sm text-gray-500 mt-1">Составьте официальное письмо и отправьте напрямую на email приёмной комиссии</p>
-        </div>
+        <!-- ==================== ВКЛАДКА 2: МОИ ГРАНТЫ И ВУЗЫ ==================== -->
+        <section id="tab-universities" class="tab-section hidden space-y-6 animate-fade">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-xl font-semibold tracking-tight text-gray-900">Подобранные гранты, стипендии и вузы</h1>
+              <p class="text-xs sm:text-sm text-gray-500 mt-1">Отфильтровано по вашим ответам в опроснике (можно изменить фильтры вручную)</p>
+            </div>
+            <div class="text-xs font-mono text-gray-500 bg-white border border-gray-200 px-3 py-1.5 rounded-md">
+              Показано: <span id="filteredCount" class="font-semibold text-brand-600">0</span>
+            </div>
+          </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div class="lg:col-span-5 bg-white subtle-border rounded-lg p-5 space-y-4">
-            <h2 class="text-sm font-semibold text-gray-900 pb-3 border-b border-gray-100">Параметры письма</h2>
+          <div class="bg-white subtle-border rounded-lg p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div>
-              <label class="block text-xs font-medium text-gray-700 mb-1">Получатель (Вуз / Грант)</label>
-              <select id="mailUniSelect" onchange="syncRecipientFromSelect()" class="w-full text-xs bg-gray-50 border border-gray-200 rounded-md px-3 py-2 text-gray-900 focus:outline-none focus:border-brand-600"></select>
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-gray-700 mb-1">Email получателя</label>
-              <input id="mailRecipientEmail" type="email" oninput="updateMailtoLink()" class="w-full font-mono text-xs bg-gray-50 border border-gray-200 rounded-md px-3 py-2 text-gray-900 focus:outline-none focus:border-brand-600" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-gray-700 mb-1">Тема запроса</label>
-              <select id="mailTopicSelect" onchange="generateAiLetter()" class="w-full text-xs bg-gray-50 border border-gray-200 rounded-md px-3 py-2 text-gray-900 focus:outline-none focus:border-brand-600">
-                <option value="Признание диплома/аттестата и требования к документам">Признание диплома/аттестата и требования к документам</option>
-                <option value="Уточнение сроков и условий стипендии / гранта">Уточнение сроков и условий стипендии / гранта</option>
-                <option value="Приём результатов экзаменов (IELTS / SAT / CEnT-S / CSCA)">Приём результатов экзаменов (IELTS / SAT / CEnT-S / CSCA)</option>
+              <label class="block text-[11px] font-medium text-gray-500 mb-1">Страна</label>
+              <select id="filterCountry" onchange="renderCatalog()" class="w-full text-xs bg-gray-50 border border-gray-200 rounded-md px-2.5 py-2 text-gray-900 focus:outline-none focus:border-brand-600">
+                <option value="PREF">По моему опроснику</option>
+                <option value="ALL">Все 6 стран</option>
+                <option value="Китай">🇨🇳 Китай</option>
+                <option value="Южная Корея">🇰🇷 Южная Корея</option>
+                <option value="Италия">🇮🇹 Италия</option>
+                <option value="Германия">🇩🇪 Германия</option>
+                <option value="США">🇺🇸 США</option>
+                <option value="Великобритания">🇬🇧 Великобритания</option>
               </select>
             </div>
             <div>
-              <label class="block text-xs font-medium text-gray-700 mb-1">Ваш контекст</label>
-              <textarea id="mailCustomNote" rows="3" oninput="generateAiLetter()" class="w-full text-xs bg-gray-50 border border-gray-200 rounded-md p-2.5 text-gray-800 focus:outline-none focus:border-brand-600">Прошу уточнить актуальные требования к документам, экзаменам и дедлайны подачи на грант для иностранных абитуриентов.</textarea>
+              <label class="block text-[11px] font-medium text-gray-500 mb-1">Уровень</label>
+              <select id="filterLevel" onchange="renderCatalog()" class="w-full text-xs bg-gray-50 border border-gray-200 rounded-md px-2.5 py-2 text-gray-900 focus:outline-none focus:border-brand-600">
+                <option value="ALL">Все уровни</option>
+                <option value="Бакалавриат">Бакалавриат</option>
+                <option value="Магистратура">Магистратура</option>
+                <option value="Все ступени">Все ступени</option>
+              </select>
             </div>
-            <button onclick="generateAiLetter()" class="w-full py-2 px-3 bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 text-xs font-medium rounded-md">
-              Обновить текст письма
-            </button>
+            <div>
+              <label class="block text-[11px] font-medium text-gray-500 mb-1">Финансирование</label>
+              <select id="filterGrant" onchange="renderCatalog()" class="w-full text-xs bg-gray-50 border border-gray-200 rounded-md px-2.5 py-2 text-gray-900 focus:outline-none focus:border-brand-600">
+                <option value="ALL">Любой формат</option>
+                <option value="Полный грант">Полный грант / стипендия</option>
+                <option value="Бесплатное обучение">Бесплатное обучение / госуз</option>
+                <option value="Частичная">Частичная помощь / aid</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-gray-500 mb-1">Поиск</label>
+              <input id="filterSearch" oninput="renderCatalog()" type="text" placeholder="CSC, GKS, DSU, DAAD..." class="w-full text-xs bg-gray-50 border border-gray-200 rounded-md px-2.5 py-2 text-gray-900 focus:outline-none focus:border-brand-600" />
+            </div>
           </div>
 
-          <div class="lg:col-span-7 bg-white subtle-border rounded-lg p-5 flex flex-col justify-between space-y-4">
-            <div class="space-y-3">
+          <div id="catalogGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- ==================== ВКЛАДКА 3: ЭКЗАМЕНЫ И КУРСЫ ==================== -->
+        <section id="tab-exams" class="tab-section hidden space-y-6 animate-fade">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-xl font-semibold tracking-tight text-gray-900">Экзамены и курсы подготовки</h1>
+              <p class="text-xs sm:text-sm text-gray-500 mt-1">IELTS · SAT · CEnT-S · CSCA · HSK · TOPIK · TestAS · TMUA</p>
+            </div>
+            <div class="text-xs font-mono text-gray-500 bg-white border border-gray-200 px-3 py-1.5 rounded-md">
+              Моих записей: <span id="myBookingsCount" class="font-semibold text-brand-600">0</span>
+            </div>
+          </div>
+
+          <div class="bg-white subtle-border rounded-lg p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] font-medium text-gray-500 mb-1">Страна</label>
+              <select id="examCountryFilter" onchange="renderExamsAndCourses()" class="w-full text-xs bg-gray-50 border border-gray-200 rounded-md px-2.5 py-2 text-gray-900 focus:outline-none focus:border-brand-600">
+                <option value="ALL">Все страны (Международные + 6 стран)</option>
+                <option value="База">🌍 База (IELTS / TOEFL / SAT / DET)</option>
+                <option value="Китай">🇨🇳 Китай (CSCA / HSK)</option>
+                <option value="Италия">🇮🇹 Италия (CEnT-S / TOLC / IMAT)</option>
+                <option value="Южная Корея">🇰🇷 Южная Корея (TOPIK)</option>
+                <option value="Германия">🇩🇪 Германия (TestAS / TestDaF)</option>
+                <option value="США">🇺🇸 США (SAT / ACT / GRE)</option>
+                <option value="Великобритания">🇬🇧 Великобритания (IELTS UKVI / TMUA / UCAT)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-gray-500 mb-1">Тип</label>
+              <select id="examTypeFilter" onchange="renderExamsAndCourses()" class="w-full text-xs bg-gray-50 border border-gray-200 rounded-md px-2.5 py-2 text-gray-900 focus:outline-none focus:border-brand-600">
+                <option value="ALL">Экзамены и курсы</option>
+                <option value="Экзамен">Сдача экзамена</option>
+                <option value="Курс">Курс подготовки</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-gray-500 mb-1">Поиск</label>
+              <input id="examSearchInput" oninput="renderExamsAndCourses()" type="text" placeholder="IELTS, CEnT-S, CSCA, HSK..." class="w-full text-xs bg-gray-50 border border-gray-200 rounded-md px-2.5 py-2 text-gray-900 focus:outline-none focus:border-brand-600" />
+            </div>
+          </div>
+
+          <div id="examsCatalogGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+          <div class="bg-white subtle-border rounded-lg p-5 space-y-3">
+            <h2 class="text-sm font-semibold text-gray-900 border-b border-gray-100 pb-3">Мои записи на экзамены и курсы</h2>
+            <div id="myExamBookingsList" class="space-y-2 text-xs"></div>
+          </div>
+        </section>
+
+        <!-- ==================== ВКЛАДКА 4: БАЗА ДОКУМЕНТОВ ==================== -->
+        <section id="tab-documents" class="tab-section hidden space-y-6 animate-fade">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-xl font-semibold tracking-tight text-gray-900">Моя база документов (Document Vault)</h1>
+              <p class="text-xs sm:text-sm text-gray-500 mt-1">Загружайте только свои файлы — для новых пользователей все слоты изначально пустые</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="toggleVaultLock()" id="vaultLockBtn" class="text-xs font-medium bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 px-3 py-1.5 rounded-md">
+                🔒 Заблокировать PIN-кодом
+              </button>
+              <div class="bg-white border border-gray-200 px-3 py-1.5 rounded-md text-xs">
+                Загружено: <span id="docsVerifiedCounter" class="font-mono font-semibold text-brand-600">0 из 6</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="vaultLockedScreen" class="hidden bg-white subtle-border rounded-lg p-8 text-center max-w-md mx-auto space-y-4">
+            <h2 class="text-base font-semibold text-gray-900">Хранилище заблокировано</h2>
+            <p class="text-xs text-gray-500">Введите 4-значный PIN-код для доступа к вашим документам.</p>
+            <div class="flex gap-2 justify-center">
+              <input id="vaultUnlockPinInput" type="password" maxlength="4" placeholder="PIN" class="w-28 text-center font-mono text-sm bg-gray-50 border border-gray-200 rounded-md px-3 py-2" />
+              <button onclick="unlockVaultWithPin()" class="px-4 py-2 bg-brand-600 text-white text-xs font-medium rounded-md">Открыть</button>
+            </div>
+          </div>
+
+          <div id="vaultContentArea" class="space-y-6">
+            <form onsubmit="handleDocumentUpload(event)" class="bg-white subtle-border rounded-lg p-5 space-y-4">
               <div class="flex items-center justify-between pb-3 border-b border-gray-100">
-                <div class="flex-1 mr-2">
-                  <span class="text-[11px] font-mono text-brand-600 uppercase">Готовое письмо</span>
-                  <input id="mailSubjectInput" type="text" oninput="updateMailtoLink()" class="w-full text-xs font-semibold text-gray-900 bg-gray-50 border border-gray-200 rounded px-2.5 py-1.5 mt-1 focus:outline-none focus:border-brand-600" />
+                <div>
+                  <h2 class="text-sm font-semibold text-gray-900">Загрузить документ в мой профиль</h2>
+                  <p class="text-xs text-gray-500">Форматы: PDF, JPG, PNG, DOCX · Макс. 10 МБ · Контрольная сумма SHA-256</p>
                 </div>
-                <button onclick="copyLetterText()" class="text-xs font-medium text-brand-700 bg-brand-50 hover:bg-brand-100 border border-brand-200 px-2.5 py-1.5 rounded-md shrink-0">
-                  Копировать
+                <span class="text-[11px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">Защита</span>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-[11px] font-medium text-gray-700 mb-1">Категория документа</label>
+                  <select id="uploadDocSlot" class="w-full text-xs bg-gray-50 border border-gray-200 rounded-md px-3 py-2 text-gray-900 focus:outline-none focus:border-brand-600">
+                    <option value="passport">Загранпаспорт</option>
+                    <option value="transcript">Аттестат / диплом и выписка оценок</option>
+                    <option value="ielts">Языковой сертификат (IELTS / TOEFL / HSK / TOPIK)</option>
+                    <option value="exams_cert">Вступительный тест (SAT / CEnT-S / CSCA / TestAS)</option>
+                    <option value="cv">Мотивационное письмо / CV</option>
+                    <option value="apostille">Апостиль / перевод / финансовые справки</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-gray-700 mb-1">Примечание / серия / балл</label>
+                  <input id="uploadDocNote" type="text" placeholder="Например: скан паспорта или IELTS 6.5" class="w-full text-xs bg-gray-50 border border-gray-200 rounded-md px-3 py-2 text-gray-900 focus:outline-none focus:border-brand-600" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-gray-700 mb-1">Файл</label>
+                  <input id="uploadDocFile" type="file" accept=".pdf,.jpg,.jpeg,.png,.docx" class="w-full text-xs bg-gray-50 border border-gray-200 rounded-md px-2.5 py-1.5 text-gray-700 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-xs file:font-medium file:bg-brand-50 file:text-brand-700" />
+                </div>
+              </div>
+
+              <div class="flex justify-end">
+                <button type="submit" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-medium rounded-md transition-colors">
+                  Сохранить в мою базу
                 </button>
               </div>
-              <textarea id="mailEnglishBody" rows="9" oninput="updateMailtoLink()" class="w-full font-mono text-xs leading-relaxed bg-gray-50 border border-gray-200 rounded-md p-3 text-gray-800 focus:outline-none focus:border-brand-600"></textarea>
+            </form>
+
+            <div id="documentsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+          </div>
+        </section>
+
+        <!-- ==================== ВКЛАДКА 5: ПОДАЧА ЗАЯВКИ В УНИВЕРСИТЕТ ==================== -->
+        <section id="tab-apply" class="tab-section hidden space-y-6 animate-fade">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-xl font-semibold tracking-tight text-gray-900">Подача заявки в университет</h1>
+              <p class="text-xs sm:text-sm text-gray-500 mt-1">Выберите университет/грант и прикрепите загруженные вами документы из базы</p>
+            </div>
+            <div class="text-xs font-mono text-gray-500 bg-white border border-gray-200 px-3 py-1.5 rounded-md">
+              Подано заявок: <span id="appsCounterLabel" class="font-semibold text-brand-600">0</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <form onsubmit="handleApplicationSubmit(event)" class="lg:col-span-7 bg-white subtle-border rounded-lg p-5 space-y-4">
+              <h2 class="text-sm font-semibold text-gray-900 pb-3 border-b border-gray-100">Анкета абитуриента</h2>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-medium text-gray-700 mb-1">Университет или грант</label>
+                  <select id="applyTargetSelect" class="w-full text-xs bg-gray-50 border border-gray-200 rounded-md px-3 py-2 text-gray-900 focus:outline-none focus:border-brand-600"></select>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-gray-700 mb-1">Набор / семестр</label>
+                  <select id="applyIntakeSelect" class="w-full text-xs bg-gray-50 border border-gray-200 rounded-md px-3 py-2 text-gray-900 focus:outline-none focus:border-brand-600">
+                    <option value="Fall 2027 (Осень 2027)">Fall 2027 (Осень 2027)</option>
+                    <option value="Spring 2027 (Весна 2027)">Spring 2027 (Весна 2027)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-medium text-gray-700 mb-1">Имя и фамилия</label>
+                  <input id="applyApplicantName" type="text" required class="w-full text-xs bg-gray-50 border border-gray-200 rounded-md px-3 py-2 text-gray-900 focus:outline-none focus:border-brand-600" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-gray-700 mb-1">Контактный Email</label>
+                  <input id="applyApplicantEmail" type="email" required class="w-full text-xs bg-gray-50 border border-gray-200 rounded-md px-3 py-2 text-gray-900 focus:outline-none focus:border-brand-600" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-gray-700 mb-1">Прикрепить ваши документы из базы</label>
+                <div id="applyDocChecklist" class="grid grid-cols-1 sm:grid-cols-2 gap-2 p-3 rounded-lg bg-gray-50 border border-gray-200 text-xs"></div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-gray-700 mb-1">Сопроводительное примечание</label>
+                <textarea id="applyMotivationText" rows="3" placeholder="Краткий комментарий к вашей заявке..." class="w-full text-xs bg-gray-50 border border-gray-200 rounded-md p-2.5 text-gray-800 focus:outline-none focus:border-brand-600"></textarea>
+              </div>
+
+              <button type="submit" class="w-full py-2.5 px-4 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-md transition-colors shadow-xs">
+                Отправить заявку в университет
+              </button>
+            </form>
+
+            <div class="lg:col-span-5 bg-white subtle-border rounded-lg p-5 space-y-4">
+              <h2 class="text-sm font-semibold text-gray-900 pb-3 border-b border-gray-100">Мои поданные заявки</h2>
+              <div id="submittedApplicationsList" class="space-y-3 text-xs"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== ВКЛАДКА 6: ИИ-ПОЧТА ==================== -->
+        <section id="tab-aimail" class="tab-section hidden space-y-6 animate-fade">
+          <div>
+            <h1 class="text-xl font-semibold tracking-tight text-gray-900">Письма в приёмную комиссию</h1>
+            <p class="text-xs sm:text-sm text-gray-500 mt-1">Сформируйте письмо и отправьте напрямую со своей почты</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-5 bg-white subtle-border rounded-lg p-5 space-y-4">
+              <div>
+                <label class="block text-xs font-medium text-gray-700 mb-1">Получатель (Вуз / Грант)</label>
+                <select id="mailUniSelect" onchange="syncRecipientFromSelect()" class="w-full text-xs bg-gray-50 border border-gray-200 rounded-md px-3 py-2 text-gray-900"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-gray-700 mb-1">Email получателя</label>
+                <input id="mailRecipientEmail" type="email" oninput="updateMailtoLink()" class="w-full font-mono text-xs bg-gray-50 border border-gray-200 rounded-md px-3 py-2 text-gray-900" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-gray-700 mb-1">Тема</label>
+                <select id="mailTopicSelect" onchange="generateAiLetter()" class="w-full text-xs bg-gray-50 border border-gray-200 rounded-md px-3 py-2 text-gray-900">
+                  <option value="Признание диплома/аттестата и требования к документам">Признание диплома/аттестата и требования к документам</option>
+                  <option value="Уточнение сроков и условий стипендии / гранта">Уточнение сроков и условий стипендии / гранта</option>
+                  <option value="Приём результатов экзаменов (IELTS / SAT / CEnT-S / CSCA)">Приём результатов экзаменов (IELTS / SAT / CEnT-S / CSCA)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-gray-700 mb-1">Дополнительный вопрос</label>
+                <textarea id="mailCustomNote" rows="3" oninput="generateAiLetter()" class="w-full text-xs bg-gray-50 border border-gray-200 rounded-md p-2.5 text-gray-800"></textarea>
+              </div>
             </div>
 
-            <div class="pt-3 border-t border-gray-100 flex flex-col sm:flex-row gap-2.5">
-              <a id="directMailtoBtn" href="#" onclick="logMailAction('Открыт почтовый клиент')" class="flex-1 py-2 px-4 bg-brand-600 hover:bg-brand-700 text-white text-xs font-medium rounded-md text-center shadow-xs">
-                ✉ Отправить через почтовый клиент
+            <div class="lg:col-span-7 bg-white subtle-border rounded-lg p-5 flex flex-col justify-between space-y-4">
+              <div class="space-y-3">
+                <input id="mailSubjectInput" type="text" oninput="updateMailtoLink()" class="w-full text-xs font-semibold text-gray-900 bg-gray-50 border border-gray-200 rounded px-2.5 py-1.5" />
+                <textarea id="mailEnglishBody" rows="9" oninput="updateMailtoLink()" class="w-full font-mono text-xs leading-relaxed bg-gray-50 border border-gray-200 rounded-md p-3 text-gray-800"></textarea>
+              </div>
+              <a id="directMailtoBtn" href="#" class="block w-full py-2.5 px-4 bg-brand-600 hover:bg-brand-700 text-white text-xs font-medium rounded-md text-center">
+                ✉ Открыть в почтовом клиенте
               </a>
             </div>
           </div>
-        </div>
+        </section>
 
-        <div class="bg-white subtle-border rounded-lg p-5">
-          <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-3">Журнал писем</h3>
-          <div id="mailHistoryList" class="space-y-2 text-xs"></div>
-        </div>
-      </section>
-
-      <!-- ==================== ВКЛАДКА 7: ТАРИФЫ И ОПЛАТА (МОНЕТИЗАЦИЯ) ==================== -->
-      <section id="tab-pricing" class="tab-section hidden space-y-6 animate-fade">
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div>
-            <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-gray-900">Тарифы и услуги UniPilot</h1>
-            <p class="text-xs sm:text-sm text-gray-500 mt-1">Выберите подходящий план для поступления или подключите свой курс как партнёр</p>
-          </div>
-          <!-- Активация промокода -->
-          <div class="flex items-center gap-2 bg-white border border-gray-200 p-1.5 rounded-lg">
-            <input id="promoCodeInput" type="text" placeholder="Промокод (напр. UNIPILOTPRO)" class="text-xs font-mono bg-gray-50 border border-gray-200 rounded px-2.5 py-1.5 focus:outline-none focus:border-brand-600" />
-            <button onclick="redeemPromoCode()" class="text-xs font-medium bg-gray-900 hover:bg-gray-800 text-white px-3 py-1.5 rounded transition-colors">
-              Активировать
-            </button>
-          </div>
-        </div>
-
-        <!-- 3 основных тарифа для абитуриентов -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-          <!-- FREE -->
-          <div class="bg-white subtle-border rounded-xl p-6 flex flex-col justify-between space-y-5">
-            <div class="space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="text-sm font-semibold text-gray-900">Free (Базовый)</span>
-                <span class="font-mono text-[10px] bg-gray-100 text-gray-600 px-2 py-0.5 rounded">Старт</span>
-              </div>
-              <div class="flex items-baseline gap-1">
-                <span class="text-3xl font-bold font-mono text-gray-900">$0</span>
-                <span class="text-xs text-gray-500">/ навсегда</span>
-              </div>
-              <p class="text-xs text-gray-500">Чтобы познакомиться с базой грантов, экзаменов и проверить свои шансы.</p>
-              <ul class="space-y-2 pt-3 border-t border-gray-100 text-xs text-gray-700">
-                <li>✓ Доступ ко всем 18 грантам и вузам (6 стран)</li>
-                <li>✓ Справочник экзаменов (IELTS, SAT, CEnT-S, CSCA)</li>
-                <li>✓ <strong>5 запросов</strong> в день к AI Copilot</li>
-                <li>✓ Хранение до 3 базовых документов</li>
-              </ul>
-            </div>
-            <button onclick="switchTab('universities')" class="w-full py-2.5 px-4 bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-semibold rounded-lg transition-colors">
-              Использовать бесплатно
-            </button>
-          </div>
-
-          <!-- PRO -->
-          <div class="bg-white border-2 border-brand-600 rounded-xl p-6 flex flex-col justify-between space-y-5 shadow-md relative">
-            <div class="absolute -top-3 right-5 bg-brand-600 text-white font-mono text-[10px] font-semibold px-2.5 py-0.5 rounded-full">
-              ПОПУЛЯРНЫЙ ВЫБОР
-            </div>
-            <div class="space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="text-sm font-semibold text-gray-900">UniPilot Pro</span>
-                <span class="font-mono text-[10px] bg-brand-50 text-brand-700 border border-brand-200 px-2 py-0.5 rounded">Ежемесячно</span>
-              </div>
-              <div class="flex items-baseline gap-1.5">
-                <span class="text-3xl font-bold font-mono text-gray-900">$9</span>
-                <span class="text-xs text-gray-500">/ мес (~4 500 ₸)</span>
-              </div>
-              <p class="text-xs text-gray-500">Полный доступ ко всем инструментам ИИ, трекеру документов и генерации писем.</p>
-              <ul class="space-y-2 pt-3 border-t border-gray-100 text-xs text-gray-700">
-                <li>✓ <strong>Безлимитный AI Copilot</strong> без дневных ограничений</li>
-                <li>✓ Полный доступ к базе документов + PIN-защита</li>
-                <li>✓ Неограниченная подача заявок с сайта</li>
-                <li>✓ ИИ-почта и шаблоны писем в приёмные комиссии</li>
-              </ul>
-            </div>
-            <button onclick="openCheckoutModal('UniPilot Pro (1 месяц)', '$9 / ~4 500 ₸')" class="w-full py-2.5 px-4 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-lg transition-colors shadow-xs">
-              Оформить UniPilot Pro
-            </button>
-          </div>
-
-          <!-- SEASON PASS -->
-          <div class="bg-white subtle-border rounded-xl p-6 flex flex-col justify-between space-y-5">
-            <div class="space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="text-sm font-semibold text-gray-900">Season Pass + Сопровождение</span>
-                <span class="font-mono text-[10px] bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded">6 месяцев</span>
-              </div>
-              <div class="flex items-baseline gap-1.5">
-                <span class="text-3xl font-bold font-mono text-gray-900">$39</span>
-                <span class="text-xs text-gray-500">разово (~19 500 ₸)</span>
-              </div>
-              <p class="text-xs text-gray-500">Весь сезон поступления 2026/27 + проверка комплектности вашего пакета документов.</p>
-              <ul class="space-y-2 pt-3 border-t border-gray-100 text-xs text-gray-700">
-                <li>✓ Все функции <strong>UniPilot Pro на 6 месяцев</strong></li>
-                <li>✓ Аудит мотивационного письма и академического CV</li>
-                <li>✓ Проверка пакета на грант (DSU / CSC / GKS / DAAD)</li>
-                <li>✓ Приоритетная поддержка в Telegram</li>
-              </ul>
-            </div>
-            <button onclick="openCheckoutModal('Season Pass (6 месяцев + аудит)', '$39 / ~19 500 ₸')" class="w-full py-2.5 px-4 bg-gray-900 hover:bg-gray-800 text-white text-xs font-semibold rounded-lg transition-colors">
-              Купить Season Pass
-            </button>
-          </div>
-        </div>
-
-        <!-- Дополнительные платные услуги и B2B для курсов -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div class="bg-white subtle-border rounded-xl p-5 flex flex-col justify-between space-y-4">
+        <!-- ==================== ВКЛАДКА 7: КИБЕРБЕЗОПАСНОСТЬ ==================== -->
+        <section id="tab-security" class="tab-section hidden space-y-6 animate-fade">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <span class="font-mono text-[10px] bg-brand-50 text-brand-700 border border-brand-200 px-2 py-0.5 rounded">Сервисный пакет</span>
-              <h3 class="text-sm font-semibold text-gray-900 mt-2">Подача в 3 университета «под ключ» — $25</h3>
-              <p class="text-xs text-gray-600 mt-1 leading-relaxed">
-                Поможем проверить переводы и апостиль, заполнить анкеты, прикрепить документы и отправить официальные запросы в приёмные комиссии.
-              </p>
+              <h1 class="text-xl font-semibold tracking-tight text-gray-900">Безопасность аккаунта и хранилища</h1>
+              <p class="text-xs sm:text-sm text-gray-500 mt-1">PIN-код на базу документов и управление данными аккаунта</p>
             </div>
-            <button onclick="openCheckoutModal('Сервисный пакет: Подача в 3 вуза', '$25 / ~12 500 ₸')" class="self-start px-4 py-2 bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 text-xs font-semibold rounded-md">
-              Заказать сопровождение подачи
+            <button onclick="deleteCurrentAccount()" class="text-xs font-medium text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 px-3 py-2 rounded-md">
+              Удалить аккаунт и все файлы
             </button>
           </div>
 
-          <div class="bg-white subtle-border rounded-xl p-5 flex flex-col justify-between space-y-4">
-            <div>
-              <span class="font-mono text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded">Для языковых школ и репетиторов (B2B)</span>
-              <h3 class="text-sm font-semibold text-gray-900 mt-2">Размещение курсов подготовки в каталоге — $39/мес</h3>
-              <p class="text-xs text-gray-600 mt-1 leading-relaxed">
-                Добавьте свои курсы по IELTS, SAT, CEnT-S, CSCA, HSK или TOPIK в раздел «Экзамены и Курсы» и получайте заявки от целевых абитуриентов.
-              </p>
+          <div class="bg-white subtle-border rounded-lg p-5 space-y-4">
+            <h2 class="text-sm font-semibold text-gray-900">PIN-защита хранилища документов</h2>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <input id="newVaultPinInput" type="password" maxlength="4" placeholder="4 цифры" class="w-40 font-mono text-xs bg-gray-50 border border-gray-200 rounded-md px-3 py-2" />
+              <button onclick="setVaultPin()" class="px-4 py-2 bg-brand-600 text-white text-xs font-medium rounded-md">Сохранить PIN</button>
+              <button onclick="toggleVaultLock()" class="px-4 py-2 bg-white text-gray-700 border border-gray-200 text-xs font-medium rounded-md">Заблокировать</button>
             </div>
-            <button onclick="openCheckoutModal('B2B Размещение курса в каталоге (1 мес)', '$39 / ~19 500 ₸')" class="self-start px-4 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold rounded-md">
-              Подключить школу / курс
-            </button>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- ==================== ВКЛАДКА 8: КИБЕРБЕЗОПАСНОСТЬ ==================== -->
-      <section id="tab-security" class="tab-section hidden space-y-6 animate-fade">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <h1 class="text-xl font-semibold tracking-tight text-gray-900">Центр кибербезопасности и защиты данных</h1>
-            <p class="text-xs sm:text-sm text-gray-500 mt-1">Управление PIN-защитой досье, контроль целостности файлов и журнал безопасности</p>
-          </div>
-          <button onclick="panicWipeAllData()" class="text-xs font-medium text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 px-3 py-2 rounded-md transition-colors">
-            Экстренно очистить все данные (Panic Wipe)
-          </button>
-        </div>
-
-        <div class="bg-white subtle-border rounded-lg p-5 space-y-4">
-          <div class="flex items-center justify-between pb-3 border-b border-gray-100">
-            <div>
-              <h2 class="text-sm font-semibold text-gray-900">PIN-защита хранилища документов</h2>
-              <p class="text-xs text-gray-500">Защищает вкладку «База документов» от посторонних глаз на вашем устройстве</p>
-            </div>
-            <span id="pinStatusBadge" class="font-mono text-[11px] bg-gray-100 text-gray-700 border border-gray-200 px-2.5 py-0.5 rounded">PIN не задан</span>
-          </div>
-          <div class="flex flex-wrap items-center gap-2.5">
-            <input id="newVaultPinInput" type="password" maxlength="4" placeholder="4 цифры (напр. 2580)" class="w-44 font-mono text-xs bg-gray-50 border border-gray-200 rounded-md px-3 py-2 focus:outline-none focus:border-brand-600" />
-            <button onclick="setVaultPin()" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-medium rounded-md">Установить / Обновить PIN</button>
-            <button onclick="toggleVaultLock()" class="px-4 py-2 bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 text-xs font-medium rounded-md">Заблокировать сейчас</button>
-          </div>
-        </div>
-
-        <div class="bg-white subtle-border rounded-lg p-5 space-y-3">
-          <div class="flex items-center justify-between pb-3 border-b border-gray-100">
-            <h2 class="text-sm font-semibold text-gray-900">Журнал аудита безопасности (Security Log)</h2>
-            <span class="font-mono text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">Мониторинг активен</span>
-          </div>
-          <div id="securityAuditLog" class="space-y-2 font-mono text-[11px] text-gray-600 max-h-56 overflow-y-auto"></div>
-        </div>
-      </section>
-
-    </div>
-  </main>
-
-  <!-- Выдвижная правая панель: UniPilot Copilot -->
-  <aside id="copilotDrawer" class="hidden fixed inset-y-0 right-0 w-full sm:w-96 bg-white border-l border-gray-200 shadow-xl z-40 flex flex-col">
-    <div class="p-4 border-b border-gray-200 flex items-center justify-between bg-gray-50/80">
-      <div class="flex items-center gap-2">
-        <div class="w-7 h-7 rounded-lg bg-brand-600 text-white flex items-center justify-center">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-        </div>
-        <div>
-          <h3 class="text-xs font-semibold text-gray-900">UniPilot Copilot</h3>
-          <p id="copilotQuotaSub" class="text-[10px] text-brand-600 font-medium">Бесплатный лимит: 5 запросов сегодня</p>
-        </div>
       </div>
-      <button onclick="toggleCopilot()" class="p-1.5 text-gray-400 hover:text-gray-700 rounded-md hover:bg-gray-100">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-      </button>
-    </div>
-
-    <div class="px-4 py-2.5 border-b border-gray-100 bg-brand-50/40 space-y-2">
-      <div class="flex items-center justify-between text-[11px]">
-        <span class="font-medium text-gray-700">OpenAI API ключ (опционально):</span>
-        <button onclick="saveOpenAiSettings()" class="text-brand-600 font-semibold hover:underline">Сохранить</button>
-      </div>
-      <div class="flex gap-1.5">
-        <input id="openaiApiKeyInput" type="password" placeholder="sk-... (локально в браузере)" class="flex-1 text-[11px] bg-white border border-gray-200 rounded px-2 py-1 focus:outline-none focus:border-brand-600" />
-        <select id="openaiModelSelect" class="text-[11px] bg-white border border-gray-200 rounded px-1.5 py-1 text-gray-700">
-          <option value="gpt-4o-mini">gpt-4o-mini</option>
-          <option value="gpt-4o">gpt-4o</option>
-        </select>
-      </div>
-    </div>
-
-    <div id="copilotMessages" class="flex-1 p-4 overflow-y-auto space-y-3 text-xs">
-      <div class="bg-brand-50/80 border border-brand-100 text-gray-800 rounded-lg p-3 leading-relaxed">
-        Привет! Спрашивай про любые экзамены (<strong>IELTS, SAT, CEnT-S, CSCA, HSK, TOPIK, TestAS</strong>), гранты 6 стран или документы.
-      </div>
-    </div>
-
-    <form onsubmit="handleCopilotSubmit(event)" class="p-3 border-t border-gray-200 flex gap-2">
-      <input id="copilotInput" type="text" placeholder="Задайте вопрос…" class="flex-1 text-xs bg-gray-50 border border-gray-200 rounded-md px-3 py-2 focus:outline-none focus:border-brand-600" />
-      <button type="submit" class="px-3 py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-medium rounded-md">→</button>
-    </form>
-  </aside>
-
-  <!-- Модальное окно оплаты (Checkout) -->
-  <div id="checkoutModal" class="hidden fixed inset-0 bg-black/45 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-xl max-w-md w-full p-6 space-y-4 shadow-xl animate-fade">
-      <div class="flex items-center justify-between pb-3 border-b border-gray-100">
-        <div>
-          <span class="font-mono text-[10px] text-brand-600 uppercase">Оформление доступа</span>
-          <h3 id="checkoutPlanTitle" class="text-base font-semibold text-gray-900">UniPilot Pro</h3>
-        </div>
-        <button onclick="closeCheckoutModal()" class="text-gray-400 hover:text-gray-700">✕</button>
-      </div>
-
-      <div class="p-3.5 rounded-lg bg-brand-50/70 border border-brand-100 flex items-center justify-between">
-        <span class="text-xs text-gray-700">К оплате:</span>
-        <span id="checkoutPlanPrice" class="font-mono text-base font-bold text-brand-700">$9 / ~4 500 ₸</span>
-      </div>
-
-      <div class="space-y-2.5 text-xs">
-        <div>
-          <label class="block font-medium text-gray-700 mb-1">Ваш Email или Telegram для получения кода доступа</label>
-          <input id="checkoutContactInput" type="text" placeholder="@username или email@example.com" class="w-full bg-gray-50 border border-gray-200 rounded-md px-3 py-2 focus:outline-none focus:border-brand-600" />
-        </div>
-      </div>
-
-      <div class="space-y-2 pt-1">
-        <a id="payExternalLinkBtn" href="#" target="_blank" rel="noopener" onclick="handlePaymentClick('Переход на платёжную ссылку')" class="block w-full py-2.5 px-4 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-lg text-center transition-colors">
-          💳 Оплатить картой / Kaspi Pay
-        </a>
-        <a id="payTelegramLinkBtn" href="#" target="_blank" rel="noopener" onclick="handlePaymentClick('Заявка на оплату в Telegram')" class="block w-full py-2.5 px-4 bg-gray-900 hover:bg-gray-800 text-white text-xs font-semibold rounded-lg text-center transition-colors">
-          ✈ Оплатить и получить доступ через Telegram
-        </a>
-      </div>
-      <p class="text-[11px] text-gray-400 text-center">После оплаты вам придёт промокод активации Pro-тарифа.</p>
-    </div>
+    </main>
   </div>
 
   <!-- Модальное окно записи на экзамен / курс -->
@@ -898,24 +782,20 @@
       </div>
       <div class="space-y-3 text-xs">
         <div>
-          <label class="block font-medium text-gray-700 mb-1">Формат прохождения</label>
+          <label class="block font-medium text-gray-700 mb-1">Формат</label>
           <select id="bookingFormatSelect" class="w-full bg-gray-50 border border-gray-200 rounded-md px-3 py-2">
             <option value="Онлайн / Дистанционно">Онлайн / Дистанционно</option>
-            <option value="Офлайн в тестовом центре / кампусе">Офлайн в тестовом центре / кампусе</option>
+            <option value="Офлайн в тестовом центре">Офлайн в тестовом центре</option>
           </select>
         </div>
         <div>
-          <label class="block font-medium text-gray-700 mb-1">Желаемая дата</label>
+          <label class="block font-medium text-gray-700 mb-1">Дата</label>
           <input id="bookingDateInput" type="date" value="2027-01-20" class="w-full bg-gray-50 border border-gray-200 rounded-md px-3 py-2" />
-        </div>
-        <div>
-          <label class="block font-medium text-gray-700 mb-1">Ваш Email для подтверждения</label>
-          <input id="bookingEmailInput" type="email" placeholder="student@example.com" class="w-full bg-gray-50 border border-gray-200 rounded-md px-3 py-2" />
         </div>
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button onclick="closeBookingModal()" class="px-3 py-2 text-xs text-gray-600 bg-gray-100 rounded-md">Отмена</button>
-        <button onclick="confirmExamBooking()" class="px-4 py-2 text-xs font-medium text-white bg-brand-600 hover:bg-brand-700 rounded-md">Подтвердить запись</button>
+        <button onclick="confirmExamBooking()" class="px-4 py-2 text-xs font-medium text-white bg-brand-600 rounded-md">Подтвердить</button>
       </div>
     </div>
   </div>
@@ -927,177 +807,204 @@
   </div>
 
   <script>
-    // =========================================================================
-    // НАСТРОЙКИ ОПЛАТЫ (ЗАМЕНИ НА СВОЮ ССЫЛКУ KASPI / STRIPE И СВОЙ TELEGRAM)
-    // =========================================================================
-    const PAYMENT_CONFIG = {
-      paymentLinkUrl: 'https://pay.kaspi.kz/', // <-- Вставь сюда свою ссылку Kaspi Pay / Stripe / PayPal
-      telegramUsername: 'your_telegram_username', // <-- Вставь свой ник в Telegram без @
-      validPromoCodes: ['UNIPILOTPRO', 'VIP2027'] // Промокоды, которые ты выдаёшь после оплаты
-    };
-
     function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({
+      return String(str || '').replace(/[&<>"']/g, m => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       }[m]));
     }
 
-    // ==================== МОНИТИЗАЦИЯ, ТАРИФЫ И ЛИМИТЫ ====================
-    let isProUser = localStorage.getItem('unipilot_is_pro') === 'true';
-    let dailyAiCount = Number(localStorage.getItem('unipilot_ai_used') || 0);
-    const FREE_AI_LIMIT = 5;
+    // ==================== 1. СИСТЕМА АККАУНТОВ (ЧИСТОЕ ДОСЬЕ ДЛЯ КАЖДОГО) ====================
+    const USERS_DB_KEY = 'unipilot_users_db_v1';
+    const CURRENT_USER_KEY = 'unipilot_current_user_email';
 
-    function updatePlanUI() {
-      const rem = Math.max(0, FREE_AI_LIMIT - dailyAiCount);
-      document.getElementById('planSidebarBadge').textContent = isProUser ? 'PRO' : 'FREE';
-      document.getElementById('planSidebarBadge').className = isProUser
-        ? 'text-[10px] font-mono font-semibold bg-amber-100 text-amber-800 px-1.5 py-0.2 rounded border border-amber-300'
-        : 'text-[10px] font-mono font-semibold bg-gray-100 text-gray-700 px-1.5 py-0.2 rounded border border-gray-200';
-      document.getElementById('sidebarPlanName').textContent = isProUser ? 'UniPilot Pro ★' : 'Free';
-      document.getElementById('sidebarPlanNote').textContent = isProUser
-        ? 'Безлимитный AI и хранилище активны'
-        : `Осталось ${rem} из ${FREE_AI_LIMIT} AI-запросов сегодня`;
-      document.getElementById('aiQuotaPill').textContent = isProUser ? '∞' : `${rem}/${FREE_AI_LIMIT}`;
-      document.getElementById('copilotQuotaSub').textContent = isProUser
-        ? 'Тариф Pro: безлимитный доступ активен'
-        : `Бесплатный лимит: осталось ${rem} из ${FREE_AI_LIMIT} запросов`;
-      document.getElementById('kpiPlanTag').textContent = isProUser ? 'PRO ★' : 'Free';
-      document.getElementById('kpiQuotaText').textContent = isProUser ? 'Безлимит' : `${rem} / ${FREE_AI_LIMIT}`;
+    let authMode = 'register';
+    let currentUser = null;
+
+    function getUsersDb() {
+      try { return JSON.parse(localStorage.getItem(USERS_DB_KEY) || '{}'); }
+      catch { return {}; }
     }
 
-    let selectedCheckoutItem = '';
-
-    function openCheckoutModal(title, price) {
-      selectedCheckoutItem = title;
-      document.getElementById('checkoutPlanTitle').textContent = title;
-      document.getElementById('checkoutPlanPrice').textContent = price;
-      document.getElementById('payExternalLinkBtn').href = PAYMENT_CONFIG.paymentLinkUrl;
-      const tgText = encodeURIComponent(`Привет! Хочу оплатить и подключить: ${title} (${price})`);
-      document.getElementById('payTelegramLinkBtn').href = `https://t.me/${PAYMENT_CONFIG.telegramUsername}?text=${tgText}`;
-      document.getElementById('checkoutModal').classList.remove('hidden');
+    function saveUsersDb(db) {
+      localStorage.setItem(USERS_DB_KEY, JSON.stringify(db));
     }
 
-    function closeCheckoutModal() {
-      document.getElementById('checkoutModal').classList.add('hidden');
+    function createEmptyUserRecord({ name, email, password, provider }) {
+      return {
+        name: name || email.split('@')[0],
+        email,
+        password: password || '',
+        provider: provider || 'Email',
+        onboarded: false,
+        preferences: {
+          countries: ['Китай', 'Южная Корея', 'Италия', 'Германия', 'США', 'Великобритания'],
+          level: 'ALL',
+          grant: 'ALL',
+          examsNote: ''
+        },
+        // ПОЛНОСТЬЮ ПУСТАЯ БАЗА ДОКУМЕНТОВ ДЛЯ НОВОГО ПОЛЬЗОВАТЕЛЯ
+        docs: [
+          { id: 'passport', label: 'Загранпаспорт', fileName: null, fileSize: null, hash: null, note: 'Не загружено', uploadedAt: null },
+          { id: 'transcript', label: 'Аттестат / диплом и выписка оценок', fileName: null, fileSize: null, hash: null, note: 'Не загружено', uploadedAt: null },
+          { id: 'ielts', label: 'Языковой сертификат (IELTS / TOEFL / HSK / TOPIK)', fileName: null, fileSize: null, hash: null, note: 'Не загружено', uploadedAt: null },
+          { id: 'exams_cert', label: 'Вступительный тест (SAT / CEnT-S / CSCA / TestAS)', fileName: null, fileSize: null, hash: null, note: 'Не загружено', uploadedAt: null },
+          { id: 'cv', label: 'Мотивационное письмо / CV', fileName: null, fileSize: null, hash: null, note: 'Не загружено', uploadedAt: null },
+          { id: 'apostille', label: 'Апостиль / перевод / финансовые справки', fileName: null, fileSize: null, hash: null, note: 'Не загружено', uploadedAt: null }
+        ],
+        applications: [], // Пустой список заявок
+        bookings: [],     // Пустой список записей на экзамены
+        vaultPin: ''
+      };
     }
 
-    function handlePaymentClick(actionType) {
-      const contact = document.getElementById('checkoutContactInput').value.trim() || 'не указан';
-      addSecurityAudit('PAYMENT_INIT', `${actionType}: ${selectedCheckoutItem} (Контакт: ${contact})`);
+    function persistCurrentUser() {
+      if (!currentUser) return;
+      const db = getUsersDb();
+      db[currentUser.email] = currentUser;
+      saveUsersDb(db);
     }
 
-    function redeemPromoCode() {
-      const code = document.getElementById('promoCodeInput').value.trim().toUpperCase();
-      if (PAYMENT_CONFIG.validPromoCodes.includes(code)) {
-        isProUser = true;
-        localStorage.setItem('unipilot_is_pro', 'true');
-        document.getElementById('promoCodeInput').value = '';
-        updatePlanUI();
-        addSecurityAudit('PRO_ACTIVATED', `Активирован тариф UniPilot Pro по коду ${code}`);
-        showToast('Тариф UniPilot Pro успешно активирован!');
+    function switchAuthMode(mode) {
+      authMode = mode;
+      const isReg = mode === 'register';
+      document.getElementById('authTabRegister').className = isReg
+        ? 'py-1.5 rounded-md bg-white text-gray-900 shadow-2xs transition-all'
+        : 'py-1.5 rounded-md text-gray-600 hover:text-gray-900 transition-all';
+      document.getElementById('authTabLogin').className = !isReg
+        ? 'py-1.5 rounded-md bg-white text-gray-900 shadow-2xs transition-all'
+        : 'py-1.5 rounded-md text-gray-600 hover:text-gray-900 transition-all';
+      document.getElementById('authNameWrap').classList.toggle('hidden', !isReg);
+      document.getElementById('authSubmitBtn').textContent = isReg ? 'Создать новый аккаунт' : 'Войти в кабинет';
+    }
+
+    function handleEmailAuth(e) {
+      e.preventDefault();
+      const name = document.getElementById('authNameInput').value.trim();
+      const email = document.getElementById('authEmailInput').value.trim().toLowerCase();
+      const password = document.getElementById('authPasswordInput').value;
+      const db = getUsersDb();
+
+      if (authMode === 'register') {
+        if (db[email]) {
+          showToast('Аккаунт с этой почтой уже существует — переключитесь на «Вход»');
+          return;
+        }
+        currentUser = createEmptyUserRecord({ name, email, password, provider: 'Email' });
+        persistCurrentUser();
+        localStorage.setItem(CURRENT_USER_KEY, email);
+        showOnboardingScreen();
       } else {
-        showToast('Неверный промокод');
+        const existing = db[email];
+        if (!existing || existing.password !== password) {
+          showToast('Неверный email или пароль');
+          return;
+        }
+        currentUser = existing;
+        localStorage.setItem(CURRENT_USER_KEY, email);
+        currentUser.onboarded ? enterMainApp() : showOnboardingScreen();
       }
     }
 
-    // ==================== ЭКЗАМЕНЫ И КУРСЫ ====================
-    const examsAndCoursesData = [
-      { country: 'База', flag: '🌍', type: 'Экзамен', title: 'IELTS Academic (Базовый международный)', desc: 'Главный сертификат английского языка для вузов и грантов UK, Европы, Азии, США и Канады.', targetScore: '6.5 – 7.5' },
-      { country: 'База', flag: '🌍', type: 'Курс', title: 'Курс: IELTS Academic 7.5+ Intensive', desc: 'Разбор Academic Writing Task 1/2, Speaking с фидбеком и 6 полных пробных тестов.', targetScore: '6 недель · Онлайн' },
-      { country: 'База', flag: '🌍', type: 'Экзамен', title: 'TOEFL iBT / Duolingo English Test', desc: 'Альтернатива IELTS для вузов США, Кореи, Китая и многих программ в Европе.', targetScore: '90 – 105+ / 125+' },
-      { country: 'Китай', flag: '🇨🇳', type: 'Экзамен', title: 'CSCA (China Scholastic Competency Assessment)', desc: 'Стандартизированный вступительный экзамен для иностранных абитуриентов университетов Китая.', targetScore: 'Порог по вузу' },
-      { country: 'Китай', flag: '🇨🇳', type: 'Экзамен', title: 'HSK 4–6 + HSKK (Китайский язык)', desc: 'Обязателен для программ с обучением на китайском языке и ряда треков гранта CSC.', targetScore: 'HSK 4 (180+) / HSK 5' },
-      { country: 'Китай', flag: '🇨🇳', type: 'Курс', title: 'Курс: Подготовка к CSCA и HSK 5', desc: 'Интенсив по профильным блокам CSCA (математика/науки) и академическому китайскому.', targetScore: '8 недель · Онлайн' },
-      { country: 'Италия', flag: '🇮🇹', type: 'Экзамен', title: 'CEnT-S (CISIA English Test)', desc: 'Единый вступительный тест на английском языке для международных программ бакалавриата в Италии.', targetScore: 'По конкурсу вуза' },
-      { country: 'Италия', flag: '🇮🇹', type: 'Экзамен', title: 'TOLC-I / TOLC-E / IMAT', desc: 'Профильные тесты CISIA (инженерия, экономика) и единый экзамен IMAT для медицины в Италии.', targetScore: 'По квоте вуза' },
-      { country: 'Италия', flag: '🇮🇹', type: 'Курс', title: 'Курс: CEnT-S & TOLC Math/Logic Bootcamp', desc: 'Разбор всех секций CEnT-S и TOLC: логика, математика, понимание текста и симуляции на время.', targetScore: '5 недель · Онлайн' },
-      { country: 'Южная Корея', flag: '🇰🇷', type: 'Экзамен', title: 'TOPIK I / TOPIK II (Уровни 3–6)', desc: 'Государственный экзамен по корейскому языку; даёт преимущество на грант GKS и скидки в вузах.', targetScore: 'TOPIK 3 – 5' },
-      { country: 'Южная Корея', flag: '🇰🇷', type: 'Курс', title: 'Курс: TOPIK II (3–5 гып) + GKS Interview', desc: 'Подготовка к чтению, аудированию и эссе TOPIK II плюс тренировка собеседования для стипендии GKS.', targetScore: '8 недель · Онлайн' },
-      { country: 'Германия', flag: '🇩🇪', type: 'Экзамен', title: 'TestAS & TestDaF / Goethe C1', desc: 'TestAS повышает рейтинг при поступлении на бакалавриат в Германии; TestDaF/Goethe нужны для немецких программ.', targetScore: 'TestDaF 4x4 / C1' },
-      { country: 'США', flag: '🇺🇸', type: 'Экзамен', title: 'SAT Digital / ACT / GRE', desc: 'Академические тесты для поступления и получения merit-стипендий в университетах США.', targetScore: 'SAT 1450+' },
-      { country: 'Великобритания', flag: '🇬🇧', type: 'Экзамен', title: 'IELTS UKVI · TMUA · ESAT · UCAT · LNAT', desc: 'Визовый IELTS и профильные вступительные тесты топовых университетов Великобритании (Oxbridge, Imperial, LSE).', targetScore: 'По специальности' }
-    ];
-
-    const myExamBookings = [
-      { title: 'IELTS Academic (Базовый международный)', format: 'Офлайн в тестовом центре', date: '2027-01-16', status: 'Подтверждено' }
-    ];
-
-    let pendingBookingTitle = '';
-
-    function renderExamsAndCourses() {
-      const country = document.getElementById('examCountryFilter').value;
-      const type = document.getElementById('examTypeFilter').value;
-      const q = document.getElementById('examSearchInput').value.toLowerCase();
-
-      const filtered = examsAndCoursesData.filter(item => {
-        const matchC = country === 'ALL' || item.country === country;
-        const matchT = type === 'ALL' || item.type === type;
-        const matchQ = item.title.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q) || item.country.toLowerCase().includes(q);
-        return matchC && matchT && matchQ;
-      });
-
-      document.getElementById('examsCatalogGrid').innerHTML = filtered.map(item => `
-        <div class="bg-white subtle-border rounded-lg p-4 card-hover flex flex-col justify-between space-y-3">
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <span class="text-xs font-medium text-gray-600">${item.flag} ${escapeHtml(item.country)}</span>
-              <span class="font-mono text-[10px] ${item.type === 'Экзамен' ? 'bg-brand-50 text-brand-700 border-brand-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'} border px-2 py-0.5 rounded">${escapeHtml(item.type)}</span>
-            </div>
-            <h3 class="text-sm font-semibold text-gray-900">${escapeHtml(item.title)}</h3>
-            <p class="text-xs text-gray-500 mt-1 leading-relaxed">${escapeHtml(item.desc)}</p>
-          </div>
-          <div class="pt-3 border-t border-gray-100 flex items-center justify-between gap-2">
-            <span class="font-mono text-[11px] text-gray-700 font-medium">${escapeHtml(item.targetScore)}</span>
-            <button onclick="openBookingModal('${item.title.replace(/'/g, "\\'")}')" class="px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-medium rounded-md transition-colors">
-              Записаться
-            </button>
-          </div>
-        </div>
-      `).join('') || '<div class="col-span-full bg-white subtle-border rounded-lg p-6 text-center text-xs text-gray-500">Ничего не найдено.</div>';
-
-      renderMyBookings();
+    function socialAuth(provider) {
+      const email = provider === 'Google' ? 'student.google@unipilot.app' : 'student.apple@unipilot.app';
+      const db = getUsersDb();
+      if (!db[email]) {
+        currentUser = createEmptyUserRecord({
+          name: provider === 'Google' ? 'Google User' : 'Apple User',
+          email,
+          password: '',
+          provider
+        });
+        persistCurrentUser();
+      } else {
+        currentUser = db[email];
+      }
+      localStorage.setItem(CURRENT_USER_KEY, email);
+      showToast(`Вход через ${provider} выполнен`);
+      currentUser.onboarded ? enterMainApp() : showOnboardingScreen();
     }
 
-    function openPartnerSchoolModal() {
-      openCheckoutModal('B2B Размещение курса в каталоге (1 мес)', '$39 / ~19 500 ₸');
+    function showOnboardingScreen() {
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('onboardingScreen').classList.remove('hidden');
     }
 
-    function openBookingModal(title) {
-      pendingBookingTitle = title;
-      document.getElementById('bookingModalTitle').textContent = 'Запись: ' + title;
-      document.getElementById('bookingModal').classList.remove('hidden');
+    function reopenOnboarding() {
+      showOnboardingScreen();
     }
 
-    function closeBookingModal() {
-      document.getElementById('bookingModal').classList.add('hidden');
+    function completeOnboarding(e) {
+      e.preventDefault();
+      const checkedCountries = [...document.querySelectorAll('.ob-country:checked')].map(c => c.value);
+      currentUser.preferences = {
+        countries: checkedCountries.length ? checkedCountries : ['Китай', 'Южная Корея', 'Италия', 'Германия', 'США', 'Великобритания'],
+        level: document.getElementById('obLevelSelect').value,
+        grant: document.getElementById('obGrantSelect').value,
+        examsNote: document.getElementById('obExamsInput').value.trim()
+      };
+      currentUser.onboarded = true;
+      persistCurrentUser();
+      enterMainApp();
+      showToast('Персональная подборка настроена!');
     }
 
-    function confirmExamBooking() {
-      const format = document.getElementById('bookingFormatSelect').value;
-      const date = document.getElementById('bookingDateInput').value || '2027-01-20';
-      myExamBookings.unshift({ title: pendingBookingTitle, format, date, status: 'Заявка на запись принята' });
-      closeBookingModal();
-      renderMyBookings();
-      addSecurityAudit('BOOKING_CREATED', `Оформлена запись: ${pendingBookingTitle} (${date})`);
-      showToast('Вы записаны: ' + pendingBookingTitle);
+    function skipOnboarding() {
+      currentUser.onboarded = true;
+      persistCurrentUser();
+      enterMainApp();
     }
 
-    function renderMyBookings() {
-      document.getElementById('myBookingsCount').textContent = myExamBookings.length;
-      document.getElementById('examBookingsBadge').textContent = myExamBookings.length;
-      document.getElementById('kpiExamBookings').textContent = myExamBookings.length;
-      document.getElementById('myExamBookingsList').innerHTML = myExamBookings.map(b => `
-        <div class="p-3 rounded-lg bg-gray-50 border border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <span class="font-semibold text-gray-900">${escapeHtml(b.title)}</span>
-            <div class="text-[11px] text-gray-500">${escapeHtml(b.format)} · Дата: <span class="font-mono">${escapeHtml(b.date)}</span></div>
-          </div>
-          <span class="font-mono text-[10px] bg-brand-50 text-brand-700 border border-brand-200 px-2 py-0.5 rounded self-start">${escapeHtml(b.status)}</span>
-        </div>
-      `).join('');
+    function enterMainApp() {
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('onboardingScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      document.getElementById('appShell').classList.add('flex');
+
+      document.getElementById('sidebarUserName').textContent = currentUser.name;
+      document.getElementById('sidebarUserEmail').textContent = currentUser.email;
+      document.getElementById('providerBadgeLabel').textContent = `Вход: ${currentUser.provider}`;
+      document.getElementById('welcomeUserHeading').textContent = `Добро пожаловать, ${currentUser.name}`;
+      document.getElementById('userPreferencesSummary').textContent =
+        `Выбранные страны: ${currentUser.preferences.countries.join(', ')}. Ваша база документов чиста — загрузите файлы, чтобы начать.`;
+
+      document.getElementById('applyApplicantName').value = currentUser.name;
+      document.getElementById('applyApplicantEmail').value = currentUser.email;
+
+      // Применяем фильтры из опросника
+      document.getElementById('filterCountry').value = 'PREF';
+      document.getElementById('filterLevel').value = currentUser.preferences.level || 'ALL';
+      document.getElementById('filterGrant').value = currentUser.preferences.grant || 'ALL';
+
+      renderCatalog();
+      renderExamsAndCourses();
+      renderDocumentsVault();
+      populateApplyTargets();
+      renderApplyDocChecklist();
+      renderSubmittedApplications();
+      syncRecipientFromSelect();
     }
 
-    // ==================== ГРАНТЫ И ВУЗЫ ====================
+    function logoutUser() {
+      localStorage.removeItem(CURRENT_USER_KEY);
+      currentUser = null;
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('flex');
+      document.getElementById('onboardingScreen').classList.add('hidden');
+      document.getElementById('authScreen').classList.remove('hidden');
+      showToast('Вы вышли из аккаунта');
+    }
+
+    function deleteCurrentAccount() {
+      if (!currentUser) return;
+      const db = getUsersDb();
+      delete db[currentUser.email];
+      saveUsersDb(db);
+      logoutUser();
+      showToast('Аккаунт и все загруженные файлы удалены');
+    }
+
+    // ==================== 2. КАТАЛОГ ГРАНТОВ И ВУЗОВ ====================
     const catalogData = [
       { uni: 'CSC Scholarship (Китайский правительственный грант)', country: 'Китай', flag: '🇨🇳', level: 'Все ступени', program: 'Type A / Type B · Ведущие вузы КНР', grantType: 'Полный грант', grantLabel: 'Обучение + жильё + стипендия', req: 'Документы об образовании · CSCA / HSK / IELTS', deadline: 'Фев – Апр 2027', email: 'admissions@csc.edu.cn' },
       { uni: 'Beijing & Shanghai Government Scholarships', country: 'Китай', flag: '🇨🇳', level: 'Все ступени', program: 'Муниципальные стипендии Пекина и Шанхая', grantType: 'Полный грант', grantLabel: 'Полное или частичное покрытие обучения', req: 'Подача через вуз · CSCA / язык', deadline: 'Мар – Май 2027', email: 'iso@tsinghua.edu.cn' },
@@ -1124,9 +1031,14 @@
       const level = document.getElementById('filterLevel').value;
       const grant = document.getElementById('filterGrant').value;
       const search = document.getElementById('filterSearch').value.toLowerCase();
+      const prefCountries = currentUser?.preferences?.countries || [];
 
       const filtered = catalogData.filter(item => {
-        const matchCountry = country === 'ALL' || item.country === country;
+        const matchCountry = country === 'ALL'
+          ? true
+          : country === 'PREF'
+          ? prefCountries.includes(item.country)
+          : item.country === country;
         const matchLevel = level === 'ALL' || item.level === level || item.level === 'Все ступени';
         const matchGrant = grant === 'ALL' || item.grantType === grant;
         const matchSearch = item.uni.toLowerCase().includes(search) || item.program.toLowerCase().includes(search) || item.country.toLowerCase().includes(search);
@@ -1134,6 +1046,9 @@
       });
 
       document.getElementById('filteredCount').textContent = filtered.length;
+      document.getElementById('sidebarMatchedCount').textContent = filtered.length;
+      document.getElementById('kpiMatchedPrograms').textContent = filtered.length;
+
       document.getElementById('catalogGrid').innerHTML = filtered.map(item => `
         <div class="bg-white subtle-border rounded-lg p-5 card-hover flex flex-col justify-between space-y-4">
           <div>
@@ -1158,93 +1073,134 @@
             </button>
           </div>
         </div>
-      `).join('') || '<div class="col-span-full bg-white subtle-border rounded-lg p-8 text-center text-xs text-gray-500">Ничего не найдено.</div>';
+      `).join('') || '<div class="col-span-full bg-white subtle-border rounded-lg p-8 text-center text-xs text-gray-500">Ничего не найдено. Попробуйте выбрать «Все 6 стран» в фильтре.</div>';
     }
 
-    // ==================== БАЗА ДОКУМЕНТОВ И КИБЕРБЕЗОПАСНОСТЬ ====================
-    const docVault = [
-      { id: 'passport', label: 'Загранпаспорт', fileName: 'passport_verified.pdf', fileSize: '1.2 МБ', hash: 'sha256:9f86d08...a4e1', note: 'Срок действия проверен', uploadedAt: 'Сегодня' },
-      { id: 'transcript', label: 'Аттестат / диплом и выписка оценок', fileName: 'academic_transcript.pdf', fileSize: '840 КБ', hash: 'sha256:4b22777...c910', note: 'Выписка добавлена', uploadedAt: 'Сегодня' },
-      { id: 'ielts', label: 'Языковой сертификат (IELTS / TOEFL / HSK / TOPIK)', fileName: 'language_certificate.pdf', fileSize: '520 КБ', hash: 'sha256:7902699...31bd', note: 'Сертификат в базе', uploadedAt: 'Сегодня' },
-      { id: 'exams_cert', label: 'Вступительный тест (SAT / CEnT-S / CSCA / TestAS)', fileName: null, fileSize: null, hash: null, note: 'Не загружено', uploadedAt: null },
-      { id: 'cv', label: 'Мотивационное письмо / CV', fileName: null, fileSize: null, hash: null, note: 'Не загружено', uploadedAt: null },
-      { id: 'apostille', label: 'Апостиль / перевод / финансовые справки', fileName: null, fileSize: null, hash: null, note: 'Не загружено', uploadedAt: null }
+    // ==================== 3. ЭКЗАМЕНЫ И КУРСЫ ====================
+    const examsAndCoursesData = [
+      { country: 'База', flag: '🌍', type: 'Экзамен', title: 'IELTS Academic (Базовый международный)', desc: 'Главный сертификат английского языка для вузов и грантов UK, Европы, Азии, США и Канады.', targetScore: '6.5 – 7.5' },
+      { country: 'База', flag: '🌍', type: 'Курс', title: 'Курс: IELTS Academic 7.5+ Intensive', desc: 'Разбор Academic Writing Task 1/2, Speaking с фидбеком и пробные тесты.', targetScore: '6 недель · Онлайн' },
+      { country: 'База', flag: '🌍', type: 'Экзамен', title: 'TOEFL iBT / Duolingo English Test', desc: 'Альтернатива IELTS для вузов США, Кореи, Китая и многих программ в Европе.', targetScore: '90 – 105+ / 125+' },
+      { country: 'Китай', flag: '🇨🇳', type: 'Экзамен', title: 'CSCA (China Scholastic Competency Assessment)', desc: 'Стандартизированный вступительный экзамен для иностранных абитуриентов университетов Китая.', targetScore: 'Порог по вузу' },
+      { country: 'Китай', flag: '🇨🇳', type: 'Экзамен', title: 'HSK 4–6 + HSKK (Китайский язык)', desc: 'Обязателен для программ с обучением на китайском языке и ряда треков гранта CSC.', targetScore: 'HSK 4 (180+) / HSK 5' },
+      { country: 'Италия', flag: '🇮🇹', type: 'Экзамен', title: 'CEnT-S (CISIA English Test)', desc: 'Единый вступительный тест на английском языке для международных программ бакалавриата в Италии.', targetScore: 'По конкурсу вуза' },
+      { country: 'Италия', flag: '🇮🇹', type: 'Экзамен', title: 'TOLC-I / TOLC-E / IMAT', desc: 'Профильные тесты CISIA и единый экзамен IMAT для медицины в Италии.', targetScore: 'По квоте вуза' },
+      { country: 'Южная Корея', flag: '🇰🇷', type: 'Экзамен', title: 'TOPIK I / TOPIK II (Уровни 3–6)', desc: 'Государственный экзамен по корейскому языку для гранта GKS и корейских программ.', targetScore: 'TOPIK 3 – 5' },
+      { country: 'Германия', flag: '🇩🇪', type: 'Экзамен', title: 'TestAS & TestDaF / Goethe C1', desc: 'TestAS повышает рейтинг на бакалавриате в Германии; TestDaF/Goethe нужны для немецких программ.', targetScore: 'TestDaF 4x4 / C1' },
+      { country: 'США', flag: '🇺🇸', type: 'Экзамен', title: 'SAT Digital / ACT / GRE', desc: 'Академические тесты для поступления и получения стипендий в университетах США.', targetScore: 'SAT 1450+' },
+      { country: 'Великобритания', flag: '🇬🇧', type: 'Экзамен', title: 'IELTS UKVI · TMUA · ESAT · UCAT · LNAT', desc: 'Визовый IELTS и профильные вступительные тесты университетов Великобритании.', targetScore: 'По специальности' }
     ];
 
-    let vaultPin = localStorage.getItem('unipilot_vault_pin') || '';
-    let isVaultLocked = false;
+    let pendingBookingTitle = '';
 
-    const auditEvents = [
-      { time: new Date().toLocaleTimeString('ru-RU'), code: 'SESSION_INIT', msg: 'Инициализирована защищённая сессия UniPilot (TLS / NoSniff)' }
-    ];
+    function renderExamsAndCourses() {
+      const country = document.getElementById('examCountryFilter').value;
+      const type = document.getElementById('examTypeFilter').value;
+      const q = document.getElementById('examSearchInput').value.toLowerCase();
 
-    function addSecurityAudit(code, msg) {
-      auditEvents.unshift({ time: new Date().toLocaleTimeString('ru-RU'), code, msg });
-      renderSecurityAuditLog();
-    }
+      const filtered = examsAndCoursesData.filter(item => {
+        const matchC = country === 'ALL' || item.country === country;
+        const matchT = type === 'ALL' || item.type === type;
+        const matchQ = item.title.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q);
+        return matchC && matchT && matchQ;
+      });
 
-    function renderSecurityAuditLog() {
-      const box = document.getElementById('securityAuditLog');
-      if (!box) return;
-      box.innerHTML = auditEvents.map(ev => `
-        <div class="p-2 rounded bg-gray-50 border border-gray-200/80 flex items-center justify-between gap-2">
-          <span><strong class="text-brand-700">[${escapeHtml(ev.code)}]</strong> ${escapeHtml(ev.msg)}</span>
-          <span class="text-gray-400 shrink-0">${escapeHtml(ev.time)}</span>
+      document.getElementById('examsCatalogGrid').innerHTML = filtered.map(item => `
+        <div class="bg-white subtle-border rounded-lg p-4 card-hover flex flex-col justify-between space-y-3">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-medium text-gray-600">${item.flag} ${escapeHtml(item.country)}</span>
+              <span class="font-mono text-[10px] bg-brand-50 text-brand-700 border border-brand-200 px-2 py-0.5 rounded">${escapeHtml(item.type)}</span>
+            </div>
+            <h3 class="text-sm font-semibold text-gray-900">${escapeHtml(item.title)}</h3>
+            <p class="text-xs text-gray-500 mt-1 leading-relaxed">${escapeHtml(item.desc)}</p>
+          </div>
+          <div class="pt-3 border-t border-gray-100 flex items-center justify-between gap-2">
+            <span class="font-mono text-[11px] text-gray-700 font-medium">${escapeHtml(item.targetScore)}</span>
+            <button onclick="openBookingModal('${item.title.replace(/'/g, "\\'")}')" class="px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-medium rounded-md">
+              Записаться
+            </button>
+          </div>
         </div>
       `).join('');
+
+      renderMyBookings();
     }
+
+    function openBookingModal(title) {
+      pendingBookingTitle = title;
+      document.getElementById('bookingModalTitle').textContent = 'Запись: ' + title;
+      document.getElementById('bookingModal').classList.remove('hidden');
+    }
+
+    function closeBookingModal() {
+      document.getElementById('bookingModal').classList.add('hidden');
+    }
+
+    function confirmExamBooking() {
+      const format = document.getElementById('bookingFormatSelect').value;
+      const date = document.getElementById('bookingDateInput').value || '2027-01-20';
+      currentUser.bookings.unshift({ title: pendingBookingTitle, format, date, status: 'Записан' });
+      persistCurrentUser();
+      closeBookingModal();
+      renderMyBookings();
+      showToast('Запись добавлена: ' + pendingBookingTitle);
+    }
+
+    function renderMyBookings() {
+      const list = currentUser?.bookings || [];
+      document.getElementById('myBookingsCount').textContent = list.length;
+      document.getElementById('examBookingsBadge').textContent = list.length;
+      document.getElementById('kpiExamBookings').textContent = list.length;
+      document.getElementById('myExamBookingsList').innerHTML = list.length
+        ? list.map(b => `
+          <div class="p-3 rounded-lg bg-gray-50 border border-gray-200 flex items-center justify-between gap-2">
+            <div>
+              <span class="font-semibold text-gray-900">${escapeHtml(b.title)}</span>
+              <div class="text-[11px] text-gray-500">${escapeHtml(b.format)} · ${escapeHtml(b.date)}</div>
+            </div>
+            <span class="font-mono text-[10px] bg-brand-50 text-brand-700 border border-brand-200 px-2 py-0.5 rounded">${escapeHtml(b.status)}</span>
+          </div>`).join('')
+        : '<div class="text-gray-400 py-2">У вас пока нет записей на экзамены или курсы.</div>';
+    }
+
+    // ==================== 4. ПУСТАЯ БАЗА ДОКУМЕНТОВ ДЛЯ НОВОГО ПОЛЬЗОВАТЕЛЯ ====================
+    let isVaultLocked = false;
 
     function setVaultPin() {
       const val = document.getElementById('newVaultPinInput').value.trim();
       if (!/^\d{4}$/.test(val)) { showToast('PIN-код должен состоять из 4 цифр'); return; }
-      vaultPin = val;
-      localStorage.setItem('unipilot_vault_pin', val);
+      currentUser.vaultPin = val;
+      persistCurrentUser();
       document.getElementById('newVaultPinInput').value = '';
-      updatePinUI();
-      addSecurityAudit('PIN_UPDATED', 'Установлен 4-значный PIN-код защиты базы документов');
-      showToast('PIN-код установлен');
+      showToast('PIN-код установлен для вашего аккаунта');
     }
 
-    function updatePinUI() {
-      const badge = document.getElementById('pinStatusBadge');
-      const lockBtn = document.getElementById('vaultLockBtn');
-      if (vaultPin) {
-        badge.textContent = isVaultLocked ? 'Заблокировано' : 'PIN активен';
-        badge.className = 'font-mono text-[11px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded';
-        lockBtn.textContent = isVaultLocked ? '🔓 Разблокировать' : '🔒 Заблокировать PIN-кодом';
-      } else {
-        badge.textContent = 'PIN не задан';
+    function toggleVaultLock() {
+      if (!currentUser.vaultPin) {
+        switchTab('security');
+        showToast('Сначала задайте PIN-код во вкладке «Кибербезопасность»');
+        return;
       }
+      isVaultLocked = !isVaultLocked;
       document.getElementById('vaultLockedScreen').classList.toggle('hidden', !isVaultLocked);
       document.getElementById('vaultContentArea').classList.toggle('hidden', isVaultLocked);
     }
 
-    function toggleVaultLock() {
-      if (!vaultPin) {
-        switchTab('security');
-        showToast('Сначала задайте 4-значный PIN-код в разделе «Кибербезопасность»');
-        return;
-      }
-      isVaultLocked = !isVaultLocked;
-      updatePinUI();
-      addSecurityAudit(isVaultLocked ? 'VAULT_LOCKED' : 'VAULT_UNLOCKED', isVaultLocked ? 'База документов заблокирована' : 'Доступ к базе документов открыт');
-    }
-
     function unlockVaultWithPin() {
-      const entered = document.getElementById('vaultUnlockPinInput').value.trim();
-      if (entered === vaultPin) {
+      if (document.getElementById('vaultUnlockPinInput').value.trim() === currentUser.vaultPin) {
         isVaultLocked = false;
         document.getElementById('vaultUnlockPinInput').value = '';
-        updatePinUI();
+        document.getElementById('vaultLockedScreen').classList.add('hidden');
+        document.getElementById('vaultContentArea').classList.remove('hidden');
         showToast('Хранилище разблокировано');
       } else {
-        addSecurityAudit('PIN_FAILED', 'Неудачная попытка ввода PIN-кода');
         showToast('Неверный PIN-код');
       }
     }
 
     async function computePseudoSha256(file) {
-      if (window.crypto && window.crypto.subtle && file.arrayBuffer) {
+      if (window.crypto?.subtle && file.arrayBuffer) {
         try {
           const buf = await file.arrayBuffer();
           const hashBuf = await crypto.subtle.digest('SHA-256', buf);
@@ -1252,55 +1208,49 @@
           return 'sha256:' + hex.slice(0, 8) + '...' + hex.slice(-4);
         } catch {}
       }
-      return 'sha256:' + Math.random().toString(16).slice(2, 10) + '...verified';
+      return 'sha256:' + Math.random().toString(16).slice(2, 10) + '...ok';
     }
-
-    const ALLOWED_EXT = ['pdf', 'jpg', 'jpeg', 'png', 'docx'];
-    const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
     async function handleDocumentUpload(e) {
       e.preventDefault();
       const slotId = document.getElementById('uploadDocSlot').value;
       const note = document.getElementById('uploadDocNote').value.trim();
       const fileInput = document.getElementById('uploadDocFile');
-      const file = fileInput.files && fileInput.files[0];
-
+      const file = fileInput.files?.[0];
       if (!file) { showToast('Выберите файл'); return; }
+
       const ext = (file.name.split('.').pop() || '').toLowerCase();
-      if (!ALLOWED_EXT.includes(ext)) {
-        addSecurityAudit('UPLOAD_BLOCKED', `Отклонён формат файла: ${file.name}`);
+      if (!['pdf', 'jpg', 'jpeg', 'png', 'docx'].includes(ext)) {
         showToast('Разрешены только PDF, JPG, PNG, DOCX');
         return;
       }
-      if (file.size > MAX_FILE_BYTES) {
-        showToast('Файл больше 10 МБ');
-        return;
-      }
+      if (file.size > 10 * 1024 * 1024) { showToast('Лимит размера — 10 МБ'); return; }
 
       const hashStr = await computePseudoSha256(file);
-      const slot = docVault.find(d => d.id === slotId);
+      const slot = currentUser.docs.find(d => d.id === slotId);
       if (slot) {
         slot.fileName = file.name;
         slot.fileSize = (file.size / (1024 * 1024) >= 1)
           ? (file.size / (1024 * 1024)).toFixed(1) + ' МБ'
           : Math.max(1, Math.round(file.size / 1024)) + ' КБ';
         slot.hash = hashStr;
-        slot.note = note || 'Загружено и подписано SHA-256';
+        slot.note = note || 'Загружено в личное досье';
         slot.uploadedAt = new Date().toLocaleDateString('ru-RU');
       }
 
+      persistCurrentUser();
       fileInput.value = '';
       document.getElementById('uploadDocNote').value = '';
       renderDocumentsVault();
       renderApplyDocChecklist();
-      addSecurityAudit('DOC_UPLOADED', `Загружен файл ${file.name} (${hashStr})`);
-      showToast('Документ сохранён: ' + file.name);
+      showToast('Документ добавлен: ' + file.name);
     }
 
     function removeUploadedDoc(slotId) {
-      const slot = docVault.find(d => d.id === slotId);
+      const slot = currentUser.docs.find(d => d.id === slotId);
       if (slot) {
         slot.fileName = null; slot.fileSize = null; slot.hash = null; slot.note = 'Не загружено'; slot.uploadedAt = null;
+        persistCurrentUser();
         renderDocumentsVault();
         renderApplyDocChecklist();
         showToast('Файл удалён');
@@ -1308,17 +1258,18 @@
     }
 
     function renderDocumentsVault() {
-      const loadedCount = docVault.filter(d => !!d.fileName).length;
-      const pct = Math.round((loadedCount / docVault.length) * 100);
+      const docs = currentUser?.docs || [];
+      const loadedCount = docs.filter(d => !!d.fileName).length;
+      const pct = Math.round((loadedCount / docs.length) * 100);
 
-      document.getElementById('docsVerifiedCounter').textContent = `${loadedCount} из ${docVault.length}`;
-      document.getElementById('docBadgeCount').textContent = `${loadedCount}/${docVault.length}`;
+      document.getElementById('docsVerifiedCounter').textContent = `${loadedCount} из ${docs.length}`;
+      document.getElementById('docBadgeCount').textContent = `${loadedCount}/${docs.length}`;
       document.getElementById('navPctBadge').textContent = pct + '%';
       document.getElementById('kpiReadiness').textContent = pct + '%';
-      document.getElementById('kpiDocsFraction').textContent = `${loadedCount} из ${docVault.length}`;
+      document.getElementById('kpiDocsFraction').textContent = `${loadedCount} из ${docs.length}`;
       document.getElementById('kpiReadinessBar').style.width = pct + '%';
 
-      document.getElementById('documentsList').innerHTML = docVault.map(doc => {
+      document.getElementById('documentsList').innerHTML = docs.map(doc => {
         const hasFile = !!doc.fileName;
         return `
           <div class="bg-white subtle-border rounded-lg p-4 flex flex-col justify-between space-y-3">
@@ -1326,7 +1277,7 @@
               <div class="flex items-start justify-between gap-2">
                 <h3 class="text-xs sm:text-sm font-semibold text-gray-900">${escapeHtml(doc.label)}</h3>
                 ${hasFile
-                  ? '<span class="font-mono text-[10px] bg-brand-50 text-brand-700 border border-brand-200 px-2 py-0.5 rounded shrink-0">В базе</span>'
+                  ? '<span class="font-mono text-[10px] bg-brand-50 text-brand-700 border border-brand-200 px-2 py-0.5 rounded shrink-0">Загружено</span>'
                   : '<span class="font-mono text-[10px] bg-gray-100 text-gray-600 border border-gray-200 px-2 py-0.5 rounded shrink-0">Пусто</span>'}
               </div>
               <p class="text-xs text-gray-500 mt-1">${escapeHtml(doc.note)}</p>
@@ -1335,10 +1286,10 @@
                      <div class="flex justify-between gap-2"><span class="truncate">${escapeHtml(doc.fileName)}</span><span class="text-gray-500 shrink-0">${escapeHtml(doc.fileSize)}</span></div>
                      <div class="text-[10px] text-emerald-700">${escapeHtml(doc.hash)}</div>
                    </div>`
-                : `<div class="mt-2.5 p-2.5 rounded bg-gray-50 border border-dashed border-gray-200 text-[11px] text-gray-400">Файл ещё не загружен</div>`}
+                : `<div class="mt-2.5 p-2.5 rounded bg-gray-50 border border-dashed border-gray-200 text-[11px] text-gray-400">Слот свободен — загрузите свой файл</div>`}
             </div>
             <div class="pt-1 flex items-center justify-between">
-              <span class="text-[10px] font-mono text-gray-400">${doc.uploadedAt ? 'Обновлено: ' + escapeHtml(doc.uploadedAt) : 'Ожидает'}</span>
+              <span class="text-[10px] font-mono text-gray-400">${doc.uploadedAt ? 'Дата: ' + escapeHtml(doc.uploadedAt) : 'Не заполнено'}</span>
               ${hasFile
                 ? `<button onclick="removeUploadedDoc('${doc.id}')" class="text-xs font-medium text-red-600 hover:underline">Удалить</button>`
                 : `<button onclick="document.getElementById('uploadDocSlot').value='${doc.id}'; document.getElementById('uploadDocFile').focus();" class="text-xs font-medium text-brand-600 hover:underline">Загрузить →</button>`}
@@ -1348,34 +1299,7 @@
       }).join('');
     }
 
-    function panicWipeAllData() {
-      localStorage.clear();
-      vaultPin = '';
-      isVaultLocked = false;
-      isProUser = false;
-      dailyAiCount = 0;
-      docVault.forEach(d => { d.fileName = null; d.fileSize = null; d.hash = null; d.note = 'Очищено'; d.uploadedAt = null; });
-      renderDocumentsVault();
-      renderApplyDocChecklist();
-      updatePinUI();
-      updatePlanUI();
-      initAiSettings();
-      addSecurityAudit('PANIC_WIPE', 'Выполнена полная очистка локальных данных');
-      showToast('Все локальные данные очищены');
-    }
-
-    // ==================== ПОДАЧА ЗАЯВКИ В УНИВЕРСИТЕТ ====================
-    const submittedApplications = [
-      {
-        id: 'APP-2027-101',
-        target: 'Università di Bologna / Sapienza / PoliMi (Италия)',
-        intake: 'Fall 2027 (Осень 2027)',
-        docs: ['Загранпаспорт', 'Аттестат / диплом и выписка оценок', 'Языковой сертификат (IELTS / TOEFL / HSK / TOPIK)'],
-        status: 'Отправлена с сайта',
-        date: '04.12.2026'
-      }
-    ];
-
+    // ==================== 5. ПОДАЧА ЗАЯВКИ В УНИВЕРСИТЕТ ====================
     function populateApplyTargets() {
       document.getElementById('applyTargetSelect').innerHTML = catalogData.map(item =>
         `<option value="${escapeHtml(item.uni)} (${escapeHtml(item.country)})">${item.flag} ${escapeHtml(item.uni)} — ${escapeHtml(item.country)}</option>`
@@ -1383,7 +1307,8 @@
     }
 
     function renderApplyDocChecklist() {
-      document.getElementById('applyDocChecklist').innerHTML = docVault.map(doc => {
+      const docs = currentUser?.docs || [];
+      document.getElementById('applyDocChecklist').innerHTML = docs.map(doc => {
         const available = !!doc.fileName;
         return `
           <label class="flex items-center gap-2 p-2 rounded bg-white border border-gray-200 ${available ? 'cursor-pointer' : 'opacity-50'}">
@@ -1401,10 +1326,13 @@
       const intake = document.getElementById('applyIntakeSelect').value;
       const checkedDocs = [...document.querySelectorAll('.apply-doc-cb:checked')].map(cb => cb.value);
 
-      if (!checkedDocs.length) { showToast('Прикрепите хотя бы один загруженный документ'); return; }
+      if (!checkedDocs.length) {
+        showToast('Сначала загрузите хотя бы один документ в «Базу документов»');
+        return;
+      }
 
-      const appId = 'APP-2027-' + String(Math.floor(102 + Math.random() * 890));
-      submittedApplications.unshift({
+      const appId = 'APP-2027-' + String(Math.floor(100 + Math.random() * 900));
+      currentUser.applications.unshift({
         id: appId,
         target,
         intake,
@@ -1412,42 +1340,39 @@
         status: 'Подана с сайта',
         date: new Date().toLocaleDateString('ru-RU')
       });
-
+      persistCurrentUser();
       renderSubmittedApplications();
-      addSecurityAudit('APP_SUBMITTED', `Заявка ${appId} отправлена в ${target}`);
-      showToast('Заявка ' + appId + ' успешно подана!');
+      showToast('Заявка ' + appId + ' подана!');
     }
 
     function renderSubmittedApplications() {
-      document.getElementById('appsCountBadge').textContent = submittedApplications.length;
-      document.getElementById('appsCounterLabel').textContent = submittedApplications.length;
-      document.getElementById('kpiAppsCount').textContent = submittedApplications.length;
+      const apps = currentUser?.applications || [];
+      document.getElementById('appsCountBadge').textContent = apps.length;
+      document.getElementById('appsCounterLabel').textContent = apps.length;
+      document.getElementById('kpiAppsCount').textContent = apps.length;
 
-      document.getElementById('submittedApplicationsList').innerHTML = submittedApplications.map(app => `
-        <div class="p-3.5 rounded-lg bg-gray-50 border border-gray-200 space-y-1.5 animate-fade">
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-mono text-[11px] font-semibold text-brand-700">${escapeHtml(app.id)}</span>
-            <span class="font-mono text-[10px] bg-brand-50 text-brand-700 border border-brand-200 px-2 py-0.5 rounded">${escapeHtml(app.status)}</span>
-          </div>
-          <div class="font-semibold text-gray-900">${escapeHtml(app.target)}</div>
-          <div class="text-[11px] text-gray-500">${escapeHtml(app.intake)} · ${escapeHtml(app.date)}</div>
-          <div class="text-[11px] text-gray-700 pt-1 border-t border-gray-200/70">Документы (${app.docs.length}): ${escapeHtml(app.docs.join(', '))}</div>
-        </div>
-      `).join('');
+      document.getElementById('submittedApplicationsList').innerHTML = apps.length
+        ? apps.map(app => `
+          <div class="p-3.5 rounded-lg bg-gray-50 border border-gray-200 space-y-1.5 animate-fade">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-[11px] font-semibold text-brand-700">${escapeHtml(app.id)}</span>
+              <span class="font-mono text-[10px] bg-brand-50 text-brand-700 border border-brand-200 px-2 py-0.5 rounded">${escapeHtml(app.status)}</span>
+            </div>
+            <div class="font-semibold text-gray-900">${escapeHtml(app.target)}</div>
+            <div class="text-[11px] text-gray-500">${escapeHtml(app.intake)} · ${escapeHtml(app.date)}</div>
+            <div class="text-[11px] text-gray-700 pt-1 border-t border-gray-200/70">Документы (${app.docs.length}): ${escapeHtml(app.docs.join(', '))}</div>
+          </div>`).join('')
+        : '<div class="text-gray-400 py-4 text-center">У вас пока нет поданных заявок.</div>';
     }
 
     function openApplyForTarget(uniName, country) {
       switchTab('apply');
       const sel = document.getElementById('applyTargetSelect');
       const val = `${uniName} (${country})`;
-      if (![...sel.options].some(o => o.value === val)) {
-        const opt = document.createElement('option');
-        opt.value = val; opt.textContent = val; sel.appendChild(opt);
-      }
       sel.value = val;
     }
 
-    // ==================== ИИ-ПОЧТА И COPILOT С ЛИМИТОМ ====================
+    // ==================== 6. ПОЧТА И НАВИГАЦИЯ ====================
     const mailUniSel = document.getElementById('mailUniSelect');
     mailUniSel.innerHTML = catalogData.map(item =>
       `<option value="${escapeHtml(item.uni)}" data-email="${escapeHtml(item.email)}">${item.flag} ${escapeHtml(item.uni)}</option>`
@@ -1463,19 +1388,17 @@
       const uni = document.getElementById('mailUniSelect').value;
       const topic = document.getElementById('mailTopicSelect').value;
       const note = document.getElementById('mailCustomNote').value;
-      document.getElementById('mailSubjectInput').value = `Admissions & Scholarship Inquiry — ${uni}`;
+      const senderName = currentUser?.name || 'Applicant';
+      document.getElementById('mailSubjectInput').value = `Admissions Inquiry — ${uni}`;
       document.getElementById('mailEnglishBody').value =
 `Dear Admissions Team,
 
 I am writing regarding ${uni} to inquire about: ${topic}.
 
-Notes:
-${note}
-
-Could you please confirm the official requirements and application deadlines for international applicants?
+${note ? 'Additional context:\n' + note + '\n\n' : ''}Could you please confirm the official requirements and application deadlines for international applicants?
 
 Kind regards,
-Aigerim S.`;
+${senderName}`;
       updateMailtoLink();
     }
 
@@ -1493,104 +1416,14 @@ Aigerim S.`;
       generateAiLetter();
     }
 
-    function copyLetterText() {
-      navigator.clipboard?.writeText(document.getElementById('mailEnglishBody').value);
-      showToast('Текст скопирован');
-    }
-
-    function logMailAction(label) {
-      const uni = document.getElementById('mailUniSelect').value;
-      const to = document.getElementById('mailRecipientEmail').value.trim();
-      document.getElementById('mailHistoryList').insertAdjacentHTML('afterbegin',
-        `<div class="p-3 rounded-md bg-gray-50 border border-gray-200 flex items-center justify-between gap-2">
-          <div class="truncate"><span class="font-semibold text-gray-900">${escapeHtml(uni)}</span> <span class="font-mono text-[11px] text-gray-500">· ${escapeHtml(to)}</span></div>
-          <span class="font-mono text-[10px] text-brand-700 bg-brand-50 border border-brand-200 px-2 py-0.5 rounded">${escapeHtml(label)}</span>
-        </div>`
-      );
-    }
-
-    const OPENAI_KEY_STORAGE = 'unipilot_openai_key';
-    const OPENAI_MODEL_STORAGE = 'unipilot_openai_model';
-
-    function initAiSettings() {
-      document.getElementById('openaiApiKeyInput').value = localStorage.getItem(OPENAI_KEY_STORAGE) || '';
-      document.getElementById('openaiModelSelect').value = localStorage.getItem(OPENAI_MODEL_STORAGE) || 'gpt-4o-mini';
-    }
-
-    function saveOpenAiSettings() {
-      const key = document.getElementById('openaiApiKeyInput').value.trim();
-      const model = document.getElementById('openaiModelSelect').value;
-      if (key) localStorage.setItem(OPENAI_KEY_STORAGE, key);
-      else localStorage.removeItem(OPENAI_KEY_STORAGE);
-      localStorage.setItem(OPENAI_MODEL_STORAGE, model);
-      showToast(key ? 'API-ключ сохранён' : 'Ключ удалён');
-    }
-
-    async function askCopilot(question) {
-      const box = document.getElementById('copilotMessages');
-      if (!isProUser && dailyAiCount >= FREE_AI_LIMIT) {
-        box.innerHTML += `
-          <div class="bg-amber-50 border border-amber-200 text-amber-900 rounded-lg p-3 leading-relaxed space-y-2 animate-fade">
-            <div><strong>Бесплатный лимит исчерпан (5/5 запросов).</strong></div>
-            <div>Перейдите на <strong>UniPilot Pro</strong>, чтобы задавать безлимитное количество вопросов и получать разборы документов.</div>
-            <button onclick="toggleCopilot(); switchTab('pricing');" class="px-3 py-1.5 bg-brand-600 text-white rounded text-[11px] font-medium">Открыть тарифы →</button>
-          </div>`;
-        box.scrollTop = box.scrollHeight;
-        return;
-      }
-
-      if (!isProUser) {
-        dailyAiCount += 1;
-        localStorage.setItem('unipilot_ai_used', String(dailyAiCount));
-        updatePlanUI();
-      }
-
-      box.innerHTML += `<div class="bg-brand-600 text-white rounded-lg p-3 ml-6 leading-relaxed animate-fade">${escapeHtml(question)}</div>`;
-      const apiKey = localStorage.getItem(OPENAI_KEY_STORAGE);
-      const model = localStorage.getItem(OPENAI_MODEL_STORAGE) || 'gpt-4o-mini';
-
-      let replyText = 'По экзаменам: IELTS / TOEFL — база; для Китая также нужен CSCA и HSK, для Италии — CEnT-S или TOLC, для Кореи — TOPIK, для Германии — TestAS/TestDaF, для США — SAT/ACT. Для свободных ответов нейросети добавьте свой OpenAI API ключ выше.';
-      if (apiKey) {
-        try {
-          const resp = await fetch('https://api.openai.com/v1/chat/completions', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
-            body: JSON.stringify({
-              model,
-              messages: [
-                { role: 'system', content: 'You are UniPilot Copilot, an expert assistant on international university admissions, exams (IELTS, SAT, CEnT-S, CSCA, HSK, TOPIK, TestAS), and scholarships. Reply concisely in Russian.' },
-                { role: 'user', content: question }
-              ],
-              temperature: 0.5
-            })
-          });
-          const data = await resp.json();
-          if (data.choices?.[0]?.message?.content) replyText = data.choices[0].message.content;
-        } catch {}
-      }
-      box.innerHTML += `<div class="bg-gray-100 text-gray-800 rounded-lg p-3 mr-4 leading-relaxed whitespace-pre-line animate-fade">${escapeHtml(replyText)}</div>`;
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function handleCopilotSubmit(e) {
-      e.preventDefault();
-      const input = document.getElementById('copilotInput');
-      const val = input.value.trim();
-      if (!val) return;
-      input.value = '';
-      askCopilot(val);
-    }
-
-    // ==================== НАВИГАЦИЯ ====================
     const tabTitles = {
-      overview: 'Обзор и аналитика поступления',
-      universities: 'Гранты, стипендии и вузы (6 стран)',
+      overview: 'Обзор кабинета',
+      universities: 'Мои гранты и вузы',
       exams: 'Экзамены и курсы подготовки',
-      documents: 'Защищённая база документов',
+      documents: 'Моя база документов',
       apply: 'Подача заявки в университет',
-      aimail: 'ИИ-Почта и отправка email',
-      pricing: 'Тарифы, Pro-доступ и партнёрство',
-      security: 'Кибербезопасность и защита данных'
+      aimail: 'Письма в приёмную комиссию',
+      security: 'Безопасность аккаунта'
     };
 
     function switchTab(tabId) {
@@ -1614,10 +1447,6 @@ Aigerim S.`;
       sidebar.classList.toggle('left-0');
     }
 
-    function toggleCopilot() {
-      document.getElementById('copilotDrawer').classList.toggle('hidden');
-    }
-
     let toastTimer;
     function showToast(msg) {
       const toast = document.getElementById('toast');
@@ -1627,18 +1456,14 @@ Aigerim S.`;
       toastTimer = setTimeout(() => toast.classList.add('hidden'), 3000);
     }
 
+    // Автоматический вход, если сессия уже открыта
     window.addEventListener('DOMContentLoaded', () => {
-      initAiSettings();
-      updatePlanUI();
-      renderCatalog();
-      renderExamsAndCourses();
-      renderDocumentsVault();
-      populateApplyTargets();
-      renderApplyDocChecklist();
-      renderSubmittedApplications();
-      syncRecipientFromSelect();
-      updatePinUI();
-      renderSecurityAuditLog();
+      const savedEmail = localStorage.getItem(CURRENT_USER_KEY);
+      const db = getUsersDb();
+      if (savedEmail && db[savedEmail]) {
+        currentUser = db[savedEmail];
+        currentUser.onboarded ? enterMainApp() : showOnboardingScreen();
+      }
     });
   </script>
 </body>
