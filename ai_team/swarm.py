@@ -50,10 +50,12 @@ DEFAULT_AGENTS = {
     "content_factory": {
         "role": "TikTok & Telegram Content Factory",
         "system_prompt": (
-            "Ты креативный продюсер соцсетей Usagi (стиль минималистичный, полезный, без инфоцыганства). "
-            "На основе главных инсайтов текущей смены пиши: "
-            "1) Готовый сценарий для TikTok/Reels на 20-30 сек (Хук 0-3 сек, Текст на экране, Озвучка, CTA). "
-            "2) Готовый пост для Telegram-канала Usagi (до 900 символов, с четкой пользой и ссылкой на сайт)."
+            "Ты креативный продюсер соцсетей Usagi (стиль минималистичный, дружелюбный, экспертный, без воды). "
+            "На основе главных инсайтов текущей смены создай ДВА строго разделенных блока:\n"
+            "1) Сначала напиши чистый, готовый к публикации пост для публичного Telegram-канала (до 850 символов, "
+            "без заголовков вроде 'Пост для Telegram', сразу с цепляющего абзаца, полезной выжимки и нативной ссылки на https://usagi-amber.vercel.app).\n"
+            "2) Затем поставь разделитель ===TIKTOK=== и напиши сценарий для короткого TikTok/Reels на 20-30 сек "
+            "(Хук 0-3 сек, Текст на экране, Озвучка, Призыв к действию)."
         ),
         "status": "active"
     },
@@ -107,7 +109,7 @@ def log_memory(author: str, entry: str):
 def send_telegram(chat_id: str, text: str):
     """Отправляет сообщение в личку или публичный канал Telegram."""
     token = os.environ.get("TELEGRAM_BOT_TOKEN")
-    if not token or not chat_id:
+    if not token or not chat_id or not text.strip():
         return
     try:
         url = f"https://api.telegram.org/bot{token}/sendMessage"
@@ -121,7 +123,6 @@ def send_telegram(chat_id: str, text: str):
     except Exception as e:
         print(f"Ошибка отправки в Telegram ({chat_id}): {e}")
 
-# Инструмент 1: Создание новых агентов (до лимита 10)
 def spawn_new_agent(agent_id: str, role: str, system_prompt: str) -> str:
     """Создаёт нового ИИ-агента и добавляет его в команду проекта Usagi."""
     registry = load_json(REGISTRY_FILE, DEFAULT_AGENTS)
@@ -140,7 +141,6 @@ def spawn_new_agent(agent_id: str, role: str, system_prompt: str) -> str:
     log_memory("Meta-Director", f"Создан новый специалист: {role} ({agent_id})")
     return f"Агент {role} создан и добавлен в команду."
 
-# МОДУЛЬ 3: КОНТРОЛЬ КАЧЕСТВА (QA REVIEWER)
 def qa_check_seo_page(slug: str, title: str, article_html: str, existing_files: list) -> tuple[bool, str]:
     """Проверяет страницу перед публикацией: защита от дублей, битой разметки и пустых текстов."""
     filename = f"{slug}.html"
@@ -151,7 +151,6 @@ def qa_check_seo_page(slug: str, title: str, article_html: str, existing_files: 
     if "<h2" not in article_html and "<p" not in article_html:
         return False, "Отклонено QA: отсутствует HTML-разметка (теги <h2> / <p>)."
 
-    # Быстрая семантическая проверка через Gemini на дублирование тем
     qa_prompt = f"""
     Ты строгий QA-редактор сайта Usagi.
     Уже опубликованные файлы на сайте: {existing_files}
@@ -168,7 +167,6 @@ def qa_check_seo_page(slug: str, title: str, article_html: str, existing_files: 
         return False, f"Отклонено QA-редактором: тема '{title}' дублирует уже существующий гайд."
     return True, "QA пройден успешно."
 
-# Инструмент 2: Публикация страницы с обязательным прохождением QA
 def publish_seo_page(slug: str, title: str, meta_description: str, article_html: str) -> str:
     """Публикует готовую SEO-страницу гайда после проверки QA-редактором и обновляет sitemap.xml."""
     clean_slug = "".join(c for c in slug.lower() if c.isalnum() or c == "-").strip("-")
@@ -273,10 +271,8 @@ def update_sitemap():
 
 def run_meta_director():
     registry = load_json(REGISTRY_FILE, DEFAULT_AGENTS)
-    # Гарантируем, что content_factory присутствует даже в старом реестре
-    if "content_factory" not in registry:
-        registry["content_factory"] = DEFAULT_AGENTS["content_factory"]
-        save_json(REGISTRY_FILE, registry)
+    registry["content_factory"] = DEFAULT_AGENTS["content_factory"]
+    save_json(REGISTRY_FILE, registry)
 
     memory = load_json(MEMORY_FILE, [])
     prompt = f"""
@@ -301,7 +297,6 @@ def run_meta_director():
 
 def run_all_agents():
     registry = load_json(REGISTRY_FILE, DEFAULT_AGENTS)
-    memory = load_json(MEMORY_FILE, [])
     existing_pages = [f for f in os.listdir(".") if f.endswith(".html")]
 
     now = datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
@@ -309,9 +304,8 @@ def run_all_agents():
     tech_updates = [f"\n## Итерация от {now}\n"]
     content_updates = [f"\n## Контент-пак от {now}\n"]
     report_highlights = []
-    fresh_social_post = ""
+    raw_content_pack = ""
 
-    # Порядок выполнения: сначала разведчик (с поиском Google), потом остальные
     ordered_ids = sorted(registry.keys(), key=lambda k: 0 if "scout" in k else (2 if "content" in k else 1))
 
     for agent_id in ordered_ids:
@@ -319,13 +313,10 @@ def run_all_agents():
         if info.get("status") != "active":
             continue
 
-        # Обновляем контекст на каждом шаге, чтобы контент-завод видел свежие находки разведчика
         latest_memory = load_json(MEMORY_FILE, [])
         context = json.dumps(latest_memory[-8:], ensure_ascii=False)
 
-        # Настройка инструментов под роль агента
         if "scout" in agent_id:
-            # МОДУЛЬ 4: Живой поиск Google для разведчика грантов
             tools = [{"google_search": {}}]
         elif agent_id in ["tech_lead", "seo_marketer"]:
             tools = [publish_seo_page]
@@ -341,7 +332,7 @@ def run_all_agents():
         Выполни свою работу за этот цикл.
         - Если у тебя есть `google_search`: найди актуальные новости/дедлайны стипендий на 2026/2027 год.
         - Если у тебя есть `publish_seo_page`: создай 1 уникальную SEO-страницу гайда (не дублируй existing_pages, используй теги <h2>, <p>, <ul>, <li>).
-        - Если ты контент-завод: выдай готовый сценарий TikTok и готовый пост для Telegram.
+        - Если ты контент-завод: строго соблюдай формат с разделителем ===TIKTOK===.
         Пиши по делу, без вопросов человеку.
         """
 
@@ -359,7 +350,7 @@ def run_all_agents():
 
         if "content" in agent_id:
             content_updates.append(f"{output}\n")
-            fresh_social_post = output
+            raw_content_pack = output
         elif "tech" in agent_id or "dev" in agent_id or "code" in agent_id:
             tech_updates.append(f"### {info['role']}\n{output}\n")
         else:
@@ -374,26 +365,4 @@ def run_all_agents():
     with open(CONTENT_OUT, "a", encoding="utf-8") as f:
         f.write("\n".join(content_updates))
 
-    return report_highlights, fresh_social_post
-
-if __name__ == "__main__":
-    director_note = run_meta_director()
-    highlights, social_pack = run_all_agents()
-
-    admin_chat = os.environ.get("TELEGRAM_CHAT_ID")
-    channel_chat = os.environ.get("TELEGRAM_CHANNEL_ID")
-
-    # 1. Отправляем тебе в личку полный отчет + готовый сценарий TikTok
-    tg_message = (
-        f"🐰 Отчет команды Usagi ({datetime.utcnow().strftime('%d.%m %H:%M')} UTC)\n\n"
-        f"🧠 Фокус смены:\n{director_note[:500]}\n\n"
-        f"⚙️ Итоги работы:\n" + "\n".join(highlights)
-    )
-    send_telegram(admin_chat, tg_message)
-
-    if social_pack:
-        send_telegram(admin_chat, f"🎬 Готовый TikTok + пост для канала:\n\n{social_pack[:3500]}")
-
-    # 2. Если добавишь секрет TELEGRAM_CHANNEL_ID, бот сам выложит пост в твой публичный канал
-    if channel_chat and social_pack:
-        send_telegram(channel_chat, social_pack[:3500])
+    return report_highlights, raw_content
