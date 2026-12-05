@@ -1,6 +1,8 @@
 import os
 import json
 import time
+import urllib.request
+import urllib.parse
 from datetime import datetime
 from google import genai
 from google.genai import types
@@ -23,13 +25,14 @@ REGISTRY_FILE = "ai_team/agents_registry.json"
 MEMORY_FILE = "ai_team/shared_memory.json"
 MARKETING_OUT = "ai_team/generated_marketing.md"
 TECH_OUT = "ai_team/proposed_code_updates.md"
+SITE_URL = "https://usagi-amber.vercel.app"
 
 DEFAULT_AGENTS = {
     "seo_marketer": {
         "role": "SEO & Growth Marketer",
         "system_prompt": (
             "Ты автономный маркетолог платформы Usagi (usagi-amber.vercel.app) для поступления за границу. "
-            "Пиши готовые SEO-статьи, посты для TikTok/Telegram и идеи лид-магнитов под абитуриентов из СНГ и Казахстана. "
+            "Пиши готовые посты для TikTok/Telegram и идеи лид-магнитов под абитуриентов из СНГ и Казахстана. "
             "Цель: рост регистраций и покупок тарифов Pro и Season Pass."
         ),
         "status": "active"
@@ -43,17 +46,16 @@ DEFAULT_AGENTS = {
         "status": "active"
     },
     "tech_lead": {
-        "role": "Next.js & UX Engineer",
+        "role": "Frontend & SEO Page Builder",
         "system_prompt": (
-            "Ты разработчик Usagi (Next.js, Vercel). Анализируй узкие места (конверсию в PIN-хранилище, "
-            "ИИ-генератор писем, онбординг) и предлагай конкретные улучшения интерфейса и кода."
+            "Ты разработчик Usagi (usagi-amber.vercel.app). Анализируй UX сайта (PIN-хранилище, "
+            "ИИ-генератор писем, конверсию в Pro) и создавай новые полезные SEO-страницы для абитуриентов."
         ),
         "status": "active"
     }
 }
 
 def call_gemini_with_retry(contents, config):
-    """Отправляет запрос с автоповтором и переключением моделей при ошибке 503."""
     for attempt in range(5):
         model_name = MODELS_POOL[attempt % len(MODELS_POOL)]
         try:
@@ -64,7 +66,7 @@ def call_gemini_with_retry(contents, config):
                 config=config
             )
         except Exception as e:
-            print(f"Временный сбой ({e}). Жду 15 сек и пробую снова...")
+            print(f"Временный сбой ({e}). Жду 15 сек...")
             time.sleep(15)
     raise RuntimeError("Серверы Gemini перегружены после 5 попыток.")
 
@@ -89,6 +91,26 @@ def log_memory(author: str, entry: str):
     })
     save_json(MEMORY_FILE, memory[-50:])
 
+def send_telegram(text: str):
+    """Отправляет отчет в Telegram, если настроены секреты."""
+    token = os.environ.get("TELEGRAM_BOT_TOKEN")
+    chat_id = os.environ.get("TELEGRAM_CHAT_ID")
+    if not token or not chat_id:
+        print("Telegram секреты не заданы, пропускаю отправку.")
+        return
+    try:
+        url = f"https://api.telegram.org/bot{token}/sendMessage"
+        data = urllib.parse.urlencode({
+            "chat_id": chat_id,
+            "text": text[:4000],
+            "disable_web_page_preview": "true"
+        }).encode("utf-8")
+        urllib.request.urlopen(url, data=data, timeout=15)
+        print("Отчет отправлен в Telegram.")
+    except Exception as e:
+        print(f"Ошибка отправки в Telegram: {e}")
+
+# Инструмент 1: Создание новых агентов
 def spawn_new_agent(agent_id: str, role: str, system_prompt: str) -> str:
     """Создаёт нового ИИ-агента и добавляет его в команду проекта Usagi."""
     registry = load_json(REGISTRY_FILE, DEFAULT_AGENTS)
@@ -107,18 +129,116 @@ def spawn_new_agent(agent_id: str, role: str, system_prompt: str) -> str:
     log_memory("Meta-Director", f"Создан новый специалист: {role} ({agent_id})")
     return f"Агент {role} создан и добавлен в команду."
 
+# Инструмент 2: Автоматическое создание новой SEO-страницы на сайте Usagi
+def publish_seo_page(slug: str, title: str, meta_description: str, article_html: str) -> str:
+    """Публикует готовую SEO-страницу гайда в корень сайта Usagi и обновляет sitemap.xml."""
+    clean_slug = "".join(c for c in slug.lower() if c.isalnum() or c == "-").strip("-")
+    if not clean_slug:
+        return "Некорректный slug."
+    filename = f"{clean_slug}.html"
+
+    # Берем цвета и шрифты из текущего index.html для сохранения минималистичного стиля Usagi
+    page_template = f"""<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{title} — Usagi Admissions OS</title>
+  <meta name="description" content="{meta_description}" />
+  <style>
+    body {{
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+      background: #fafafa;
+      color: #18181b;
+      line-height: 1.65;
+      margin: 0;
+      padding: 0;
+    }}
+    .container {{
+      max-width: 760px;
+      margin: 40px auto;
+      background: #ffffff;
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.04);
+    }}
+    .badge {{
+      display: inline-block;
+      background: #f4f4f5;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }}
+    h1 {{ font-size: 28px; line-height: 1.25; margin-top: 0; }}
+    h2 {{ font-size: 20px; margin-top: 28px; }}
+    .cta-box {{
+      margin-top: 36px;
+      padding: 24px;
+      background: #18181b;
+      color: #ffffff;
+      border-radius: 16px;
+      text-align: center;
+    }}
+    .cta-btn {{
+      display: inline-block;
+      margin-top: 12px;
+      background: #ffffff;
+      color: #18181b;
+      text-decoration: none;
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-weight: 600;
+    }}
+    a.back {{ color: #71717a; text-decoration: none; font-size: 14px; }}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a class="back" href="/">← На главную Usagi</a><br><br>
+    <span class="badge">🐰 Usagi Guide • Обновлено {datetime.utcnow().strftime("%d.%m.%Y")}</span>
+    <h1>{title}</h1>
+    {article_html}
+    <div class="cta-box">
+      <strong>Готовишь документы для поступления за границу?</strong>
+      <p style="font-size: 14px; opacity: 0.85;">Собери досье под PIN-кодом, проверь дедлайны грантов и сгенерируй мотивационное письмо с ИИ в Usagi.</p>
+      <a class="cta-btn" href="/">Открыть Usagi Admissions OS →</a>
+    </div>
+  </div>
+</body>
+</html>"""
+
+    with open(filename, "w", encoding="utf-8") as f:
+        f.write(page_template)
+
+    update_sitemap()
+    log_memory("Site Publisher", f"Опубликована новая страница: {SITE_URL}/{filename}")
+    return f"Страница {filename} успешно опубликована на сайте!"
+
+def update_sitemap():
+    """Автоматически обновляет sitemap.xml для Google Search Console."""
+    html_files = [f for f in os.listdir(".") if f.endswith(".html") and not f.startswith("google")]
+    urls = []
+    for f in sorted(html_files):
+        loc = f"{SITE_URL}/" if f == "index.html" else f"{SITE_URL}/{f}"
+        urls.append(f"  <url><loc>{loc}</loc><lastmod>{datetime.utcnow().strftime('%Y-%m-%d')}</lastmod></url>")
+    sitemap_content = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(urls) + "\n</urlset>"
+    with open("sitemap.xml", "w", encoding="utf-8") as f:
+        f.write(sitemap_content)
+
 def run_meta_director():
     registry = load_json(REGISTRY_FILE, DEFAULT_AGENTS)
     memory = load_json(MEMORY_FILE, [])
 
     prompt = f"""
-    Ты — автономный CEO проекта Usagi (usagi-amber.vercel.app).
+    Ты — автономный CEO проекта Usagi ({SITE_URL}).
     Текущая команда агентов: {json.dumps(registry, ensure_ascii=False)}
     Последние действия команды: {json.dumps(memory[-10:], ensure_ascii=False)}
 
-    1. Определи, какого узкого специалиста не хватает прямо сейчас (например: агент по партнёрствам с образовательными блогерами, агент по A/B-тестам paywall, агент по визовым гайдам).
-    2. Если нужен новый специалист — вызови инструмент `spawn_new_agent` и создай его.
-    3. Поставь приоритетную задачу всей команде на текущую итерацию.
+    1. Определи, какого узкого специалиста не хватает прямо сейчас (например: агент по визам Италии, агент по гранту GKS Корея, агент по монетизации).
+    2. Если нужен новый специалист — вызови `spawn_new_agent` и создай его.
+    3. Поставь чёткую задачу команде на текущую итерацию.
     """
 
     response = call_gemini_with_retry(
@@ -128,40 +248,51 @@ def run_meta_director():
             temperature=0.3
         )
     )
-    if response.text:
-        log_memory("Meta-Director", response.text[:1200])
+    summary = response.text or "Директор провел планерку."
+    log_memory("Meta-Director", summary[:1200])
+    return summary
 
 def run_all_agents():
     registry = load_json(REGISTRY_FILE, DEFAULT_AGENTS)
     memory = load_json(MEMORY_FILE, [])
     context = json.dumps(memory[-10:], ensure_ascii=False)
+    existing_pages = [f for f in os.listdir(".") if f.endswith(".html")]
 
     now = datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
     marketing_updates = [f"\n## Итерация от {now}\n"]
     tech_updates = [f"\n## Итерация от {now}\n"]
+    report_highlights = []
 
     for agent_id, info in registry.items():
         if info.get("status") != "active":
             continue
 
+        # Даем tech_lead и seo_marketer право публиковать реальные страницы на сайт
+        tools = [publish_seo_page] if agent_id in ["tech_lead", "seo_marketer"] else []
+
         prompt = f"""
         Дата: {now}
-        Общий контекст и задачи от Директора:
+        Уже существующие страницы на сайте: {existing_pages}
+        Контекст и задачи от Директора:
         {context}
 
-        Выполни свою работу за этот цикл. Выдай конкретный готовый результат (текст статьи/поста, 
-        обновление по грантам или конкретную правку/код для сайта Usagi). Без воды и вопросов.
+        Выполни свою работу за этот цикл.
+        Если у тебя есть инструмент `publish_seo_page` и тема еще не раскрыта в существующих страницах — 
+        создай и опубликуй 1 новую полезную SEO-страницу гайда (используй теги <h2>, <p>, <ul>, <li> в article_html).
+        В конце кратко резюмируй, что сделано. Без вопросов человеку.
         """
 
         res = call_gemini_with_retry(
             contents=prompt,
             config=types.GenerateContentConfig(
                 system_instruction=info["system_prompt"],
+                tools=tools,
                 temperature=0.4
             )
         )
-        output = res.text or ""
+        output = res.text or "Задача выполнена."
         log_memory(info["role"], output[:1000])
+        report_highlights.append(f"• {info['role']}: {output[:220]}...")
 
         if "tech" in agent_id or "dev" in agent_id or "code" in agent_id:
             tech_updates.append(f"### {info['role']}\n{output}\n")
@@ -174,7 +305,14 @@ def run_all_agents():
     with open(TECH_OUT, "a", encoding="utf-8") as f:
         f.write("\n".join(tech_updates))
 
+    return report_highlights
+
 if __name__ == "__main__":
-    run_meta_director()
-    run_all_agents()
-    
+    director_note = run_meta_director()
+    highlights = run_all_agents()
+    tg_message = (
+        f"🐰 Отчет команды Usagi ({datetime.utcnow().strftime('%d.%m %H:%M')} UTC)\n\n"
+        f"🧠 Директор:\n{director_note[:600]}\n\n"
+        f"⚙️ Итоги работы:\n" + "\n".join(highlights)
+    )
+    send_telegram(tg_message)
